@@ -19,3 +19,5 @@ experiments/*
 !experiments/rf_prior_runs.csv
 *.part
 W9_code.bundle
+figures/*.tiff
+figures/*.collision-audit.pdf
