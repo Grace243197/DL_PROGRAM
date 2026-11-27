@@ -5,6 +5,23 @@
 > within subject×class 随机 70/15/15（seed 20261105）
 > 关联：PR #2（within 划分 + RF）、PR #3（W11 模型线）、`W12_交接说明.md`
 
+## 0. 主表口径（待两人确认）
+
+这些口径已经在 W11/W12/W13 中实际执行，**不需要再跑实验**；需要毛明确回复
+“同意”或指出要改的条目，然后中期报告按此定稿。
+
+| 项目 | 决定 | 理由 |
+|---|---|---|
+| 主指标 | **窗口级 Macro-F1** | 三类接近均衡；Alert 崩溃会被 accuracy 掩盖 |
+| 辅助指标 | 每类召回、QWK、Balanced Accuracy、混淆矩阵 | 解释失败模式与序数误差 |
+| 视频级指标 | **mean-prob 为主、majority 为辅**，只对 CNN 行报告 | 当前 RF 脚本没有视频级输出 |
+| 置信区间 | **subject-level bootstrap**，1,000 次，95% percentile | 保留同一被试窗口间的相关性 |
+| 主对比划分 | subject-disjoint 42/9/9 | H1/H2 只在这个划分上读 |
+| H3 对照 | within-subject subject×class 70/15/15 | 只报告落差，不用于选模或性能声明 |
+| 模型选择 | 42 个训练被试的 5 折 subject-level CV | 9 人 val 方差过大，已出现 val 0.503 / test 0.175 |
+| test 使用 | subject-disjoint test 标 **exploratory**；within test 只用默认配置评过 12 个 run | 披露 test-peeking，不把 within 0.997–0.998 当性能 |
+| 默认配置 | dropout 0.2、hidden 128、lr 1e-3、wd 1e-4、30 epochs、patience 5、batch 64 | 预注册；CV 最优配置只作敏感性分析 |
+
 ## 1. 主表：窗口级 Macro-F1
 
 3 seeds 均值 ± SD（RF、W11 四格、within 四格）。within 四格已由蔡在 `dl_env`
