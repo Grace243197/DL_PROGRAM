@@ -114,12 +114,15 @@ def save_figure(
     *,
     formats: Sequence[str] = ("svg", "pdf", "png", "tiff"),
     dpi: int = 600,
+    pad_inches: float = 0.0,
     alignment_options: dict[str, Any] | None = None,
 ) -> list[Path]:
     """Export a figure, optionally running the blocking panel-alignment gate.
 
     ``alignment_options`` is passed to ``require_matplotlib_panel_alignment``
-    (``axes``, ``panel_ids``, ``row_groups``, ``exclude_axes``, ...).
+    (``axes``, ``panel_ids``, ``row_groups``, ``exclude_axes``, ...). When
+    ``pad_inches`` is non-zero the page is cropped to the content plus padding;
+    otherwise the exact figure size is preserved.
     """
     base = Path(out_base)
     base.parent.mkdir(parents=True, exist_ok=True)
@@ -140,7 +143,12 @@ def save_figure(
     saved: list[Path] = []
     for fmt in formats:
         path = base.with_suffix(f".{fmt}")
-        kwargs: dict[str, Any] = {"bbox_inches": None}
+        kwargs: dict[str, Any] = {"facecolor": "white"}
+        if pad_inches:
+            kwargs["bbox_inches"] = "tight"
+            kwargs["pad_inches"] = pad_inches
+        else:
+            kwargs["bbox_inches"] = None
         if fmt in {"png", "tiff", "jpg"}:
             kwargs["dpi"] = dpi
         fig.savefig(path, **kwargs)

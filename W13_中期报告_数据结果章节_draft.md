@@ -211,9 +211,9 @@ representation and the evaluation protocol, not the data pipeline:
 | Table 3 | Per-class recall (§4.2) | same |
 | Table 4 | Within-vs-disjoint H3 table (§4.3) | `experiments/within/runs.csv` |
 | Table 5 | 2×2 effects (§4.4) | `experiments/main/runs.csv` |
-| Figure 1 | Method/architecture diagram | `project pipline/figures/Figure1_architecture.*` |
-| Figure 2 | Confusion matrices, subject-disjoint best CNN vs RF | `results/`, rerun from run logs |
-| Figure 3 | Within vs subject-disjoint Macro-F1 bar chart | Tables 2 + 4 |
+| Figure 1 | Method/architecture diagram | `figures/Figure1_architecture.pdf`（`scripts/plot_figure1_architecture.py`） |
+| Figure 2 | Confusion matrices, subject-disjoint best CNN vs RF | `figures/Figure2_confusion_matrices.pdf`（`scripts/plot_figure2_confusion.py`） |
+| Figure 3 | Within vs subject-disjoint Macro-F1 bar chart | `figures/Figure3_within_vs_disjoint.pdf`（`scripts/plot_figure3_macro_f1.py`） |
 | Figure 4 (optional) | FiLM gate distribution on within test | probe script (W14) |
 
 ---
@@ -224,4 +224,6 @@ representation and the evaluation protocol, not the data pipeline:
 - §4.1–§4.4 与 `W13_中期结果表_draft.md` 是同一批数字，报告里只保留一处
   表格，正文引用即可。
 - §4.6 的 caveats 建议原样保留，尤其是 test-peeking 和 within 饱和。
-- Figure 2 的混淆矩阵目前没有入库；若时间不够，可先用 §4.2 的每类召回表代替。
+- Figure 1–3 已生成并入 `figures/`；图注、复现命令和 QA 结果见
+  `figures/README_figures.md`。Figure 2 的逐 seed 混淆矩阵已存为
+  `figures/source_data/Figure2_confusion_counts.csv`。

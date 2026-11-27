@@ -5,6 +5,28 @@
 
 ## 图件契约与结论
 
+### Figure 1 — Architecture
+
+- **核心结论**：展示 2×2 设计的完整前向路径：视觉分支（face crops →
+  MobileNetV3-Small → causal GRU）、先验分支（34-d 窗口统计 → MLP gate）、
+  FiLM 融合与三分类输出；RF-Prior 作为同一先验向量的非深基线。
+- **面板角色**：单幅 schematic；不是数据面板，无误差棒/统计检验。
+- **输入**：无外部数据；脚本本身是唯一来源。
+- **输出**：`Figure1_architecture.{svg,pdf,png,tiff}`；
+  `Figure1_architecture.collision-audit.json`。
+
+**Caption（可直接用）**
+
+> **Figure 1.** Architecture of the proposed FiLM-fusion fatigue classifier.
+> A 5-s window of 16 face crops is encoded by a frozen MobileNetV3-Small and a
+> causal GRU (visual branch). MediaPipe landmarks produce per-frame EAR, MAR,
+> ECR, blink, yawn, and head-pose descriptors, summarized into a 34-d window
+> vector *p* and mapped to a gate *g* = σ(*W*ₚ*p*) (prior branch). The
+> classifier sees [*h*; *p*; *g* × *h*] (× denotes element-wise
+> multiplication). The dashed path is the RF-Prior baseline. The 2×2 design
+> varies temporal modeling (frame pooling vs causal GRU) and prior injection
+> (absent vs FiLM); * marks the full proposed cell, CNN-GRU-Fusion.
+
 ### Figure 2 — Subject-disjoint confusion matrices
 
 - **核心结论**：subject-disjoint 下 RF-Prior 的优势主要来自 Alert 召回；
@@ -55,6 +77,9 @@
 ## 复现
 
 ```bash
+# Figure 1 (schematic; no data inputs)
+python scripts/plot_figure1_architecture.py
+
 # Figure 2 (panel-alignment QA needs the external helper)
 export NATURE_FIGURE_SCRIPTS=/path/to/nature-figure/scripts
 python scripts/plot_figure2_confusion.py
@@ -69,26 +94,30 @@ Figure 2 的混淆矩阵来自本地 per-run JSON 日志；这些日志按项目
 
 ## QA 结果（2026-11-27）
 
-| 检查 | Figure 2 | Figure 3 |
-|---|---|---|
-| 源文件预检 `validate_figure.py` | 20 pass / 1 warn / 0 fail | 20 pass / 1 warn / 0 fail |
-| 面板对齐 `audit_panel_alignment` | **PASS**（1 comparison, 0 fail, 0 warn） | 单面板，不适用 |
-| PDF 文字 ≥5 pt `audit_pdf_text.py` | **PASS**（0 below minimum） | **PASS**（0 below minimum） |
-| 渲染碰撞 `audit_figure_collisions.py` | **PASS**（0 fail, 0 warn） | **PASS**（0 fail, 0 warn） |
-| 最终物理尺寸 | 183 × 80 mm | 160 × 85 mm |
-| 字体 / 可编辑文本 | Arial / 7 pt / SVG text, PDF fonttype 42 | 同左 |
+| 检查 | Figure 1 | Figure 2 | Figure 3 |
+|---|---|---|---|
+| 源文件预检 `validate_figure.py` | 20 pass / 1 warn / 0 fail | 20 pass / 1 warn / 0 fail | 20 pass / 1 warn / 0 fail |
+| 面板对齐 `audit_panel_alignment` | 单幅 schematic，不适用 | **PASS**（1 comparison, 0 fail, 0 warn） | 单面板，不适用 |
+| PDF 文字 ≥5 pt `audit_pdf_text.py` | **PASS**（0 below minimum） | **PASS**（0 below minimum） | **PASS**（0 below minimum） |
+| 渲染碰撞 `audit_figure_collisions.py` | **PASS**（0 fail, 0 warn） | **PASS**（0 fail, 0 warn） | **PASS**（0 fail, 0 warn） |
+| 最终物理尺寸 | 160.4 × 87.5 mm | 183 × 80 mm | 160 × 85 mm |
+| 字体 / 可编辑文本 | Arial / 6.4–7.4 pt / SVG text, PDF fonttype 42 | Arial / 7 pt / 同左 | Arial / 7 pt / 同左 |
 
 **保留的 WARN**
 
-1. Figure 2：静态预检提示“seed 聚合没有误差棒”。混淆矩阵是 3-seed 均值，
+1. Figure 1：宽度 160 mm 不是 89/183 mm 的期刊默认列宽；这是报告中的
+   单栏/自定义宽度，按报告排版使用即可。
+2. Figure 2：静态预检提示“seed 聚合没有误差棒”。混淆矩阵是 3-seed 均值，
    不叠加误差棒；图内已注明 “3-seed mean”，逐 seed 计数在 source CSV 中。
-2. Figure 3：宽度 160 mm 不是 89/183 mm 的期刊默认列宽；这是中期报告的
+3. Figure 3：宽度 160 mm 不是 89/183 mm 的期刊默认列宽；这是中期报告的
    自定义宽度，按报告排版使用即可。
 
 ## 文件清单
 
 ```
 figures/
+  Figure1_architecture.svg / .pdf / .png / .tiff
+  Figure1_architecture.collision-audit.json
   Figure2_confusion_matrices.svg / .pdf / .png / .tiff
   Figure2_confusion_matrices.alignment.json / .alignment.svg
   Figure2_confusion_matrices.collision-audit.json
