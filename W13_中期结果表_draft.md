@@ -1,25 +1,27 @@
 # W13 中期结果表（草稿）
 
-> 更新：2026-11-27 ｜ 状态：蔡的 within 四格 × 3 seeds 已回填，待两人合稿定稿
+> 更新：2026-11-29 ｜ 状态：毛已确认 §0 九条（2026-11-28），蔡的 within 四格 × 3 seeds 已回填，待两人合稿定稿
 > 数据：UTA-RLDD 60 人，22,553 个合格 5s 窗口；subject-disjoint 42/9/9；
 > within subject×class 随机 70/15/15（seed 20261105）
-> 关联：PR #2（within 划分 + RF）、PR #3（W11 模型线）、`W12_交接说明.md`
+> 关联：PR #2（within 划分 + RF）、PR #3（W11 模型线）、`W12_交接说明.md`、
+> `W13_口径确认_毛.md`
 
-## 0. 主表口径（待两人确认）
+## 0. 主表口径（已确认，毛 2026-11-28）
 
-这些口径已经在 W11/W12/W13 中实际执行，**不需要再跑实验**；需要毛明确回复
-“同意”或指出要改的条目，然后中期报告按此定稿。
+这九条已经在 W11/W12/W13 中实际执行，**不需要再跑实验**；毛已回复“同意”，
+仅对第 3、4、8 条补了说明（见 `W13_口径确认_毛.md`），中期报告按此定稿。
+表中已按补充更新措辞。
 
 | 项目 | 决定 | 理由 |
 |---|---|---|
 | 主指标 | **窗口级 Macro-F1** | 三类接近均衡；Alert 崩溃会被 accuracy 掩盖 |
 | 辅助指标 | 每类召回、QWK、Balanced Accuracy、混淆矩阵 | 解释失败模式与序数误差 |
-| 视频级指标 | **mean-prob 为主、majority 为辅**，只对 CNN 行报告 | 当前 RF 脚本没有视频级输出 |
-| 置信区间 | **subject-level bootstrap**，1,000 次，95% percentile | 保留同一被试窗口间的相关性 |
+| 视频级指标 | **mean-prob 为主、majority 为辅**，只对 CNN 行报告；RF 主表用“—” | 当前 RF 脚本没有视频级输出；如需补齐，用已保存 joblib 重新 predict，不重训，作补充列 |
+| 置信区间 | **subject-level bootstrap**，1,000 次，95% percentile；CNN 行输出，RF 主表用“—” | 保留同一被试窗口间的相关性；RF 如需补齐，重新 predict 后做 bootstrap，不重训 |
 | 主对比划分 | subject-disjoint 42/9/9 | H1/H2 只在这个划分上读 |
 | H3 对照 | within-subject subject×class 70/15/15 | 只报告落差，不用于选模或性能声明 |
 | 模型选择 | 42 个训练被试的 5 折 subject-level CV | 9 人 val 方差过大，已出现 val 0.503 / test 0.175 |
-| test 使用 | subject-disjoint test 标 **exploratory**；within test 只用默认配置评过 12 个 run | 披露 test-peeking，不把 within 0.997–0.998 当性能 |
+| test 使用 | subject-disjoint test 标 **exploratory**；within test 只在预注册默认配置下评过（4 格 × 3 seeds，另加两次管线验证预览） | 披露 test-peeking，不把 within 0.997–0.998 当性能 |
 | 默认配置 | dropout 0.2、hidden 128、lr 1e-3、wd 1e-4、30 epochs、patience 5、batch 64 | 预注册；CV 最优配置只作敏感性分析 |
 
 ## 1. 主表：窗口级 Macro-F1
@@ -37,6 +39,10 @@ val/test 上调参。
 | CNN-GRU-Fusion | 0.439 ± 0.023 | **0.268 ± 0.021** | 0.224 | 0.183–0.348 | 0.9982 ± 0.0005 | 0.9981 ± 0.0002 | 1.000 |
 | 多数类基线 | — | 0.167 | — | — | — | — | — |
 
+> 表注：CNN 行的 95% CI 为 subject-level bootstrap（1,000 次，95% percentile）；
+> RF 行暂未输出视频级指标与 CI，主表以“—”表示。若需补齐，用已保存的 RF
+> joblib 重新 predict 后计算，不需重训，只作补充列。
+
 within 四格为 **3 seeds（42/43/44）正式结果**：12 个 run 全部
 `train/val/test = 15,797/3,378/3,378`、`split_column=within_split`；
 结果表 `experiments/within/runs.csv`、`summary.csv` 已入库。此前 W12 交接中的
@@ -48,8 +54,9 @@ seed-42 预览（CNN-Frame 0.9985、CNN-Frame-Prior 0.9973）已被 3-seed 数�
 - within 下 RF 升到 0.816，四格 CNN 全部升到 0.997–0.998；这是同受试者/
   同视频窗口跨集合造成的虚高，只能作为 H3 证据，不能当真实检测性能。
 - subject-disjoint test 已被多次评估，**当前 test 数字只能标 exploratory**；
-  within test 只用默认配置评过 12 个 run（4 格 × 3 seeds），未用于选模型或
-  调参，之后不得再据此改配置。
+  within test was evaluated only under the pre-registered default configuration
+  (4 cells × 3 seeds, plus two pipeline-validation previews); it was never used
+  for model selection or hyperparameter tuning. 之后不得再据此改配置。
 
 ## 2. 每类召回（test，3 seeds 均值）
 
@@ -111,9 +118,10 @@ within 接近饱和，说明在这套数据上“同受试者/同视频窗口随
 ## 5. 必须披露的 caveats
 
 1. **test-peeking**：subject-disjoint test 已用于 seed-42 四格、调参配置和
-   12 个主对比 run；当前 test 数字标 exploratory。within test 只评过默认配置
-   的 12 个 run（4 格 × 3 seeds），没有用 within test 选模型或调参，但也不能
-   再把它当成“从未看过”的干净 test。
+   12 个主对比 run；当前 test 数字标 exploratory。within test was evaluated
+   only under the pre-registered default configuration (4 cells × 3 seeds,
+   plus two pipeline-validation previews); it was never used for model
+   selection or hyperparameter tuning，但也不能再把它当成“从未看过”的干净 test。
 2. **9 人 val 太小**：不要再用 9 人 val 选模型；选模型用 42 个训练受试者的
    5 折 subject-level CV（W11 已跑）。
 3. **within 饱和**：train/val/test 共享受试者和视频；不能把 0.997–0.998
@@ -157,10 +165,11 @@ within 接近饱和，说明在这套数据上“同受试者/同视频窗口随
 - [x] 蔡：within 的 CNN-GRU / CNN-GRU-Fusion × 3 seeds（主表剩余两行）。
 - [x] 毛：2×2 主效应探索性分析（见 §3）。
 - [ ] 毛/蔡：corruption 条件下 gate 探针（W14），比较 gate 均值/方差变化。
-- [ ] 两人：确认中期报告的主表口径（窗口级为主，视频级为辅；test 标
-      exploratory）。
+- [x] 两人：确认中期报告的主表口径（窗口级为主，视频级为辅；test 标
+      exploratory）。毛 2026-11-28 已确认九条（`W13_口径确认_毛.md`）。
 - [ ] 毛：数据/结果章节文字；蔡：方法/模型章节文字；W13 合稿。
-- [ ] 可选：给 RF 补 subject-level bootstrap CI（当前脚本未输出）。
+- [ ] 可选：给 RF 补 subject-level bootstrap CI 和视频级指标（当前脚本未输出；
+      毛同意主表先“—”，补齐用已保存 joblib 重新 predict，不重训）。
 - [ ] 可选：把 2×2 效应用更正式的模型（seed 作为随机效应）复核；目前只有
       描述性均值 ± seed SD，n=3。
 
