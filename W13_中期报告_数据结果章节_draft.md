@@ -1,10 +1,11 @@
-# W13 中期报告：数据与结果章节（草稿，供毛修改）
+# W13 中期报告：数据与结果章节（毛定稿）
 
-> 更新：2026-11-27 ｜ 负责人：毛（初稿由蔡按现有结果整理）｜ 状态：**草稿**
+> 更新：2026-12-03 ｜ 负责人：毛 ｜ 状态：**毛定稿**（数字已逐表核对）
 > 数据来源：`features/windows.csv`、`experiments/main/runs.csv`、
 > `experiments/within/runs.csv`、`experiments/within/summary.csv`、
 > `experiments/cv/`、`results/rf_prior_full_*.json`
-> 说明：所有数字都可以从上述文件复核；正文用英文写，表格标题可直接用。
+> 说明：初稿由蔡按现有结果整理；毛已核对全部计数、划分、哈希与主表数字，
+> 正文用英文写，表格标题可直接用。
 
 ---
 
@@ -33,6 +34,14 @@ near-balanced:
 | test | 9 | 27 | 3,323 | 1,099 | 1,112 | 1,112 |
 | **total** | **60** | **182** | **22,553** | **7,459** | **7,525** | **7,569** |
 
+The mean window-level detection-failure rate is 0.060% / 0.136% / 0.006% for
+train / validation / test under the subject-disjoint split, and 0.061% / 0.081%
+/ 0.065% under the within split; no split approaches the pre-registered 10%
+stop line. One video (subject 49, drowsy) had a 20.9% video-level failure rate
+from genuine head-down occlusion; the uniform QC rule excluded 69 of its 234
+windows and kept the rest. The 76 excluded windows are audited in
+`features/windows_qc_excluded.csv`.
+
 ### 3.2 Splits
 
 **Primary (subject-disjoint).** 42 / 9 / 9 subjects for train / validation /
@@ -55,6 +64,10 @@ selection or performance claims.
 | train | 60 | 15,797 | 5,227 | 5,269 | 5,301 |
 | validation | 60 | 3,378 | 1,116 | 1,128 | 1,134 |
 | test | 60 | 3,378 | 1,116 | 1,128 | 1,134 |
+
+The within split contains 180 `(subject_id, label)` groups; group sizes range
+from 85 to 228 windows (median 122), so even the smallest group contributes at
+least 12 validation and 12 test windows.
 
 The 5-second windows are non-overlapping, but adjacent windows still share
 temporal context. This residual correlation is disclosed rather than hidden; it
@@ -218,12 +231,14 @@ representation and the evaluation protocol, not the data pipeline:
 
 ---
 
-## 合稿说明
+## 毛定稿说明（2026-12-03）
 
-- 本节是给毛的初稿；毛可以按自己的数据章节风格改写，数字不用改。
-- §4.1–§4.4 与 `W13_中期结果表_draft.md` 是同一批数字，报告里只保留一处
+- 本节已由毛定稿；数字已与 `features/windows.csv`、`experiments/main/runs.csv`、
+  `experiments/within/runs.csv`、`experiments/within/summary.csv` 核对。
+- §4.1–§4.4 与 `W13_中期结果表_draft.md` 是同一批数字；报告里只保留一处
   表格，正文引用即可。
-- §4.6 的 caveats 建议原样保留，尤其是 test-peeking 和 within 饱和。
+- §4.6 的 caveats 保留，尤其是 test-peeking、within 饱和、9 人 val 与描述子
+  近似。
 - Figure 1–3 已生成并入 `figures/`；图注、复现命令和 QA 结果见
   `figures/README_figures.md`。Figure 2 的逐 seed 混淆矩阵已存为
-  `figures/source_data/Figure2_confusion_counts.csv`。
+  `figures/source_data/Figure2_confusion_counts.csv`；三张图均已由毛目视核对。
