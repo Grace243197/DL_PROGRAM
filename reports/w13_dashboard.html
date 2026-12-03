@@ -1,0 +1,794 @@
+<title>W13 Results Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --surface-2: #edf2f7;
+  --ink: #151a21;
+  --muted: #5c6675;
+  --line: #d9e0e8;
+  --line-strong: #b7c2cf;
+  --accent: #1f6fd0;
+  --accent-soft: #e7f0fb;
+  --on-accent: #ffffff;
+  --warn: #9a6515;
+  --warn-soft: #fdf3df;
+  --grid: #e3e9ef;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --good: #0a7d32;
+  --critical: #b83232;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1116;
+    --surface: #161b22;
+    --surface-2: #1c232c;
+    --ink: #e8edf3;
+    --muted: #98a4b3;
+    --line: #2a333d;
+    --line-strong: #3d4955;
+    --accent: #6aa9f3;
+    --accent-soft: #17283a;
+    --on-accent: #0c1520;
+    --warn: #e0a43a;
+    --warn-soft: #2a2113;
+    --grid: #232c35;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --good: #4cc26a;
+    --critical: #eb6263;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1116;
+  --surface: #161b22;
+  --surface-2: #1c232c;
+  --ink: #e8edf3;
+  --muted: #98a4b3;
+  --line: #2a333d;
+  --line-strong: #3d4955;
+  --accent: #6aa9f3;
+  --accent-soft: #17283a;
+  --on-accent: #0c1520;
+  --warn: #e0a43a;
+  --warn-soft: #2a2113;
+  --grid: #232c35;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --good: #4cc26a;
+  --critical: #eb6263;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  overflow-x: clip;
+}
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+header.wrap { padding-block: 30px 18px; }
+.brandline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eyebrow { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.eyebrow.accent { color: var(--accent); }
+.dot { width: 4px; height: 4px; border-radius: 50%; background: var(--line-strong); }
+.title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 10px; }
+h1 { font-size: clamp(28px, 4vw, 38px); line-height: 1.08; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 9px; font-size: 11px; white-space: nowrap; }
+.badge strong { color: var(--ink); font-weight: 600; }
+.lede { color: var(--muted); font-size: 15px; max-width: 72ch; margin-top: 10px; }
+.header-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.header-meta span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; }
+main.wrap { padding-bottom: 40px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px 13px; min-width: 0; }
+.kpi .k-label { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.kpi .k-value { font-family: var(--font-display); font-size: 27px; line-height: 1.1; margin-top: 7px; font-variant-numeric: tabular-nums; }
+.kpi .k-note { color: var(--muted); font-size: 11.5px; margin-top: 4px; }
+.kpi.gap .k-value { color: var(--series-2); }
+.kpi.gap { border-top: 2px solid var(--series-2); }
+.kpi.rf { border-top: 2px solid var(--series-1); }
+.kpi.cnn { border-top: 2px solid var(--series-4); }
+.kpi.sat { border-top: 2px solid var(--series-3); }
+.caveat { display: flex; gap: 10px; align-items: flex-start; background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 30%, var(--line)); border-radius: 8px; padding: 11px 14px; margin-bottom: 22px; color: var(--ink); font-size: 12.5px; }
+.caveat .mark { flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; background: var(--warn); color: var(--surface); font-weight: 700; font-size: 11px; display: grid; place-items: center; margin-top: 1px; }
+.caveat strong { font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.controls { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+.control-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; background: var(--surface-2); padding: 2px; gap: 2px; }
+.segmented button { border: 0; background: transparent; padding: 6px 11px; border-radius: 5px; color: var(--muted); font-size: 12px; font-weight: 500; }
+.segmented button.active { background: var(--accent); color: var(--on-accent); }
+.segmented button:hover:not(.active) { color: var(--ink); background: var(--surface); }
+.select-label { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.select-label select { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font-size: 12px; }
+.toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.toggle input { accent-color: var(--accent); }
+.model-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.model-row .label { color: var(--muted); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 600; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 4px 9px; font-size: 11.5px; }
+.chip[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); background: var(--accent-soft); color: var(--ink); }
+.grid-main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.grid-main > *, .grid-2 > *, .kpis > *, .mechanism-grid > *, .notes-grid > * { min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.panel h2 { font-size: 17px; }
+.panel .sub { color: var(--muted); font-size: 11.5px; margin-top: 3px; }
+.tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 10.5px; padding: 3px 8px; white-space: nowrap; }
+.tag.warm { color: var(--series-2); border-color: color-mix(in srgb, var(--series-2) 40%, var(--line)); }
+.chart { width: 100%; height: 348px; min-width: 0; }
+.chart.small { height: 238px; }
+.fallback { color: var(--muted); font-size: 12px; padding: 24px 8px; }
+.note { color: var(--muted); font-size: 11.5px; margin-top: 8px; line-height: 1.45; }
+.reading { display: flex; flex-direction: column; gap: 9px; color: var(--muted); font-size: 12.5px; }
+.reading strong { color: var(--ink); font-weight: 600; }
+.mini-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.mini { background: var(--surface-2); border-radius: 6px; padding: 8px 10px; }
+.mini .m-label { color: var(--muted); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600; }
+.mini .m-value { font-family: var(--font-display); font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+details.table-wrap { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 9px; }
+details.table-wrap summary { cursor: pointer; color: var(--muted); font-size: 11.5px; }
+.table-scroll { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 5px 7px; border-bottom: 1px solid var(--line); font-size: 11.5px; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 10.5px; letter-spacing: 0.03em; }
+tr:last-child td { border-bottom: 0; }
+.matrix { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+.matrix th, .matrix td { border: 0; padding: 7px 5px; text-align: center; font-size: 11px; white-space: normal; }
+.matrix th { color: var(--muted); font-weight: 500; font-size: 10px; }
+.matrix td.rowhead { text-align: left; color: var(--muted); font-size: 10.5px; width: 30%; }
+.heat { border-radius: 4px; font-weight: 600; color: var(--ink); }
+.legend-scale { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; margin-top: 6px; }
+.legend-scale .bar { height: 6px; flex: 0 0 90px; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, var(--surface)), color-mix(in srgb, var(--accent) 35%, var(--surface))); border: 1px solid var(--line); }
+.conf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.conf-block { min-width: 0; }
+.conf-title { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 6px; }
+.conf-title strong { font-size: 12px; }
+.conf-title span { color: var(--muted); font-size: 10.5px; }
+.effect-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
+.effect { background: var(--surface-2); border-radius: 6px; padding: 8px 9px; min-width: 0; }
+.effect .e-label { color: var(--muted); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; }
+.effect .e-value { font-family: var(--font-display); font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.effect .e-seeds { color: var(--muted); font-size: 9.5px; margin-top: 2px; word-break: break-word; }
+.mechanism { margin-bottom: 12px; }
+.mechanism-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; }
+.gate-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+.gate { background: var(--surface-2); border-radius: 6px; padding: 8px 9px; }
+.gate .g-label { color: var(--muted); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; font-weight: 600; }
+.gate .g-value { font-family: var(--font-display); font-size: 17px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.reliability { display: flex; flex-direction: column; gap: 7px; color: var(--muted); font-size: 11.5px; }
+.reliability strong { color: var(--ink); }
+.data-notes { margin-top: 12px; }
+.notes-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
+.split-table td, .split-table th { font-size: 11px; }
+code { font-family: var(--font-mono); font-size: 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; word-break: break-all; }
+.hash { display: block; margin-top: 3px; }
+.caveats { margin: 0; padding-left: 18px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+.caveats li { margin-bottom: 4px; }
+footer.wrap { border-top: 1px solid var(--line); padding-block: 14px 28px; color: var(--muted); font-size: 10.5px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 920px) {
+  .grid-main, .grid-2, .mechanism-grid, .notes-grid { grid-template-columns: 1fr; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .conf-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .kpis { grid-template-columns: 1fr; }
+  .effect-cards { grid-template-columns: 1fr; }
+  .gate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .title-row { align-items: flex-start; }
+  .chart { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+</style>
+
+<header class="wrap">
+  <div class="brandline">
+    <span class="eyebrow accent">SET4750G · W13 Midterm</span>
+    <span class="dot"></span>
+    <span class="eyebrow">UTA-RLDD · 2×2 fatigue study</span>
+  </div>
+  <div class="title-row">
+    <h1>W13 Results Dashboard</h1>
+    <div class="badges">
+      <span class="badge"><strong>22,553</strong> windows</span>
+      <span class="badge"><strong>60</strong> subjects</span>
+      <span class="badge"><strong>3</strong> seeds</span>
+    </div>
+  </div>
+  <p class="lede">Four cells, two protocols, one question: which design choices survive a fair evaluation? Filter the split, metric, and models below; the table view carries the same numbers.</p>
+  <div class="header-meta">
+    <span>Primary: subject-disjoint 42 / 9 / 9</span>
+    <span>Contrast: within-subject 70 / 15 / 15</span>
+    <span>Metric: window Macro-F1</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Headline results">
+    <div class="kpi rf">
+      <div class="k-label">RF-Prior · subject-disjoint</div>
+      <div class="k-value" id="kpi-rf">0.453</div>
+      <div class="k-note">strongest model · test Macro-F1</div>
+    </div>
+    <div class="kpi cnn">
+      <div class="k-label">Best CNN · subject-disjoint</div>
+      <div class="k-value" id="kpi-cnn">0.268</div>
+      <div class="k-note" id="kpi-cnn-note">CNN-GRU-Fusion · strict negative</div>
+    </div>
+    <div class="kpi gap">
+      <div class="k-label">H3 gap · CNN-Frame</div>
+      <div class="k-value" id="kpi-gap">+0.765</div>
+      <div class="k-note">within − subject-disjoint</div>
+    </div>
+    <div class="kpi sat">
+      <div class="k-label">Within saturation</div>
+      <div class="k-value" id="kpi-sat">0.997–0.998</div>
+      <div class="k-note">all four CNN cells · leakage upper bound</div>
+    </div>
+  </section>
+
+  <div class="caveat" role="note">
+    <div class="mark">!</div>
+    <p><strong>Read the protocol first.</strong> The subject-disjoint test is <strong>exploratory</strong> (evaluated repeatedly during exploration). Within-subject scores share subjects and videos across splits; treat them as a <strong>leakage upper bound</strong>, not deployment performance. RF has no video-level or bootstrap CI, marked “—”.</p>
+  </div>
+
+  <section class="panel controls" aria-label="Filters">
+    <div class="control-row">
+      <div class="segmented" role="group" aria-label="Evaluation split">
+        <button type="button" data-split="disjoint" class="active" aria-pressed="true">Subject-disjoint</button>
+        <button type="button" data-split="within" aria-pressed="false">Within-subject</button>
+        <button type="button" data-split="both" aria-pressed="false">Both</button>
+      </div>
+      <label class="select-label" for="metric">Metric
+        <select id="metric">
+          <option value="test">Test Macro-F1</option>
+          <option value="val">Validation Macro-F1</option>
+          <option value="qwk">Test QWK</option>
+          <option value="video">Video Macro-F1 (mean-prob)</option>
+          <option value="alert">Alert recall</option>
+          <option value="low">Low-vigilant recall</option>
+          <option value="drowsy">Drowsy recall</option>
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" id="show-seeds"> Show seed values</label>
+    </div>
+    <div class="model-row">
+      <span class="label">Models</span>
+      <div class="chips" id="model-chips"></div>
+    </div>
+  </section>
+
+  <section class="grid-main">
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Main comparison</h2>
+          <p class="sub" id="main-sub">Test Macro-F1 · subject-disjoint · mean ± seed SD</p>
+        </div>
+        <span class="tag" id="main-tag">test Macro-F1</span>
+      </div>
+      <div id="main-chart" class="chart" role="img" aria-label="Main comparison bar chart"></div>
+      <details class="table-wrap">
+        <summary>Table view</summary>
+        <div class="table-scroll" id="main-table"></div>
+      </details>
+    </div>
+    <aside class="panel">
+      <h2>How to read it</h2>
+      <div class="reading">
+        <p><strong>Subject-disjoint is the primary protocol.</strong> Every subject stays in one split; H1/H2 are read here.</p>
+        <p><strong>Within-subject is the H3 contrast.</strong> All 60 subjects appear in every split, so high scores measure leakage, not detection.</p>
+        <p><strong>The CNN cells fail on alert recall.</strong> RF reaches 0.452 alert recall; the CNN cells reach 0.079–0.210.</p>
+        <p><strong>Effects are small.</strong> Temporal +0.018, prior +0.018, interaction −0.005 on subject-disjoint test.</p>
+      </div>
+      <div class="mini-stats">
+        <div class="mini"><div class="m-label">RF within</div><div class="m-value">0.816</div></div>
+        <div class="mini"><div class="m-label">RF gap</div><div class="m-value">+0.363</div></div>
+        <div class="mini"><div class="m-label">Alert recall</div><div class="m-value">0.079–0.210</div></div>
+        <div class="mini"><div class="m-label">CV selection</div><div class="m-value">42 subjects</div></div>
+      </div>
+    </aside>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Per-class recall</h2><p class="sub">Shade = recall; darker means higher.</p></div>
+        <span class="tag" id="recall-tag">subject-disjoint</span>
+      </div>
+      <div id="recall-table"></div>
+      <div class="legend-scale"><span>0</span><span class="bar"></span><span>1</span><span>· test split · 3-seed mean</span></div>
+      <p class="note">The failure mode is concentrated in <strong>alert</strong>: CNN 0.079–0.210 vs RF 0.452. Prior injection raises it but does not close the gap.</p>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>Confusion matrices</h2><p class="sub">Row-normalized percentages; subject-disjoint test.</p></div>
+        <label class="select-label" for="conf-seed">Seed
+          <select id="conf-seed">
+            <option value="mean">3-seed mean</option>
+            <option value="42">42</option>
+            <option value="43">43</option>
+            <option value="44">44</option>
+          </select>
+        </label>
+      </div>
+      <div class="conf-grid" id="conf-grid"></div>
+      <p class="note" id="conf-note">RF-Prior keeps 45% alert recall; CNN-GRU-Fusion collapses alert into low-vigilant and drowsy.</p>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>H3 honesty gap</h2><p class="sub">Subject-disjoint → within-subject; window Macro-F1.</p></div>
+        <span class="tag warm">within = upper bound</span>
+      </div>
+      <div id="h3-chart" class="chart small" role="img" aria-label="H3 within versus subject-disjoint chart"></div>
+      <div class="table-scroll" id="h3-table"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head">
+        <div><h2>2×2 effects</h2><p class="sub">Paired seed-level effects on subject-disjoint test.</p></div>
+        <span class="tag">n = 3 seeds</span>
+      </div>
+      <div class="effect-cards" id="effect-cards"></div>
+      <div id="effect-chart" class="chart small" role="img" aria-label="2x2 effect dot plot"></div>
+      <p class="note">Descriptive estimates, not significance tests. On the within split the same effects are +0.0009, −0.0001, +0.0000; all cells are saturated, so H1/H2 are read only on subject-disjoint.</p>
+    </div>
+  </section>
+
+  <section class="panel mechanism">
+    <div class="panel-head">
+      <div><h2>Mechanism probe & reliability</h2><p class="sub">Clean within test; one CNN-Frame-Prior seed-42 checkpoint.</p></div>
+      <span class="tag">exploratory</span>
+    </div>
+    <div class="mechanism-grid">
+      <div>
+        <div class="gate-grid">
+          <div class="gate"><div class="g-label">Gate mean</div><div class="g-value">0.689</div></div>
+          <div class="gate"><div class="g-label">Gate std</div><div class="g-value">0.278</div></div>
+          <div class="gate"><div class="g-label">Low saturation</div><div class="g-value">0.2%</div></div>
+          <div class="gate"><div class="g-label">High saturation</div><div class="g-value">4.0%</div></div>
+        </div>
+        <p class="note">Per-class gate means are 0.691 / 0.687 / 0.688 (alert / low / drowsy); per-subject range 0.658–0.717. On clean data the gate is not class-specific; the corruption probe is W14.</p>
+      </div>
+      <div class="reliability">
+        <p><strong>Linear probe:</strong> val ≈ 0.33–0.34, test ≈ 0.22–0.24 — same range as trained heads, locating the bottleneck in frozen features.</p>
+        <p><strong>5-fold subject CV:</strong> best configs +0.061 (`frame_prior`) / +0.029 (`gru_prior`) over default; within fold noise (p = 0.125 / 0.313).</p>
+        <p><strong>9-subject validation:</strong> a 16-config grid chose val 0.503, then scored 0.175 on test; selection moved to 42-subject CV.</p>
+        <p><strong>RF reproduction:</strong> test 0.4534 vs 0.4530 original (Δ +0.0004); reference line is stable across machines.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel data-notes">
+    <div class="panel-head"><div><h2>Data & caveats</h2><p class="sub">No new experiments were run for this page.</p></div><span class="tag">frozen artifacts</span></div>
+    <div class="notes-grid">
+      <div>
+        <div class="table-scroll">
+          <table class="split-table">
+            <thead><tr><th>Protocol</th><th>Train</th><th>Val</th><th>Test</th><th>Subjects</th></tr></thead>
+            <tbody>
+              <tr><td>Subject-disjoint</td><td>15,609</td><td>3,621</td><td>3,323</td><td>42 / 9 / 9</td></tr>
+              <tr><td>Within-subject</td><td>15,797</td><td>3,378</td><td>3,378</td><td>60 / 60 / 60</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">60 subjects · 182 videos · 22,553 accepted 5-s windows; 76 excluded by the uniform QC rule (≥12 of 16 frames with a face).</p>
+        <p class="note">Frozen hashes: <code>windows.csv 2782e8a0…</code> · <code>subject_split.json a3ea8514…</code> · <code>within_subject_split.csv 43bcc072…</code></p>
+      </div>
+      <div>
+        <ul class="caveats">
+          <li><strong>Test-peeking:</strong> subject-disjoint test was used in seed-42 exploration, the 16-config grid, and the 12-run main comparison; mark it exploratory.</li>
+          <li><strong>Within saturation:</strong> same subjects and videos across splits; 0.997–0.998 is an upper bound, not driving performance.</li>
+          <li><strong>Validation size:</strong> 9 subjects cannot select models; use the 42-subject 5-fold CV.</li>
+          <li><strong>RF columns:</strong> no video-level or bootstrap CI; use “—”. A supplement would re-predict from the saved joblib, no retraining.</li>
+          <li><strong>Environment:</strong> Cai torch 2.14.1+cu126 / Python 3.10; Mao torch 2.11.0+cu128 / Python 3.12. Cross-machine CNN-Frame Δ ≈ 0.009.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Source: experiments/main/runs.csv (12) · experiments/within/runs.csv (12) · within/summary.csv · RF JSON. No new experiments.</span>
+  <span>W13 midterm · prepared 2026-12-03</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+const DATA = {"models":[{"key":"RF-Prior","label":"RF-Prior"},{"key":"frame","label":"CNN-Frame"},{"key":"frame_prior","label":"CNN-Frame-Prior"},{"key":"gru","label":"CNN-GRU"},{"key":"gru_prior","label":"CNN-GRU-Fusion"}],"splits":{"disjoint":{"label":"Subject-disjoint","runs":{"RF-Prior":[{"seed":42,"val":0.4319662197985306,"test":0.45409258349641995,"qwk":0.17012580953917544,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.44494995450409464,"low":0.3552158273381295,"drowsy":0.5737410071942446}},{"seed":43,"val":0.4313374065692919,"test":0.44993204772865475,"qwk":0.16360517383494688,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.44858962693357596,"low":0.35251798561151076,"drowsy":0.5593525179856115}},{"seed":44,"val":0.43583018726000616,"test":0.4549769327441777,"qwk":0.1694631489275148,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.46314831665150136,"low":0.3471223021582734,"drowsy":0.5665467625899281}}],"frame":[{"seed":42,"val":0.3636973854433282,"test":0.2284798234868632,"qwk":-0.1767010951027867,"video_mean":0.2969842907923403,"video_majority":0.1407407407407407,"ci_low":0.1444849708208178,"ci_high":0.2966087090450907,"recall":{"alert":0.12465878070973613,"low":0.26348920863309355,"drowsy":0.3057553956834532}},{"seed":43,"val":0.372657448571733,"test":0.219843948990333,"qwk":-0.2031927229505414,"video_mean":0.16538789428815,"video_majority":0.16538789428815,"ci_low":0.1438951041459799,"ci_high":0.2789163971543406,"recall":{"alert":0.10009099181073704,"low":0.22841726618705036,"drowsy":0.35431654676258995}},{"seed":44,"val":0.375310480140036,"test":0.2486729863857497,"qwk":-0.1447846131660903,"video_mean":0.2226808852195848,"video_majority":0.2226808852195848,"ci_low":0.1693114311917646,"ci_high":0.3209165013783372,"recall":{"alert":0.17925386715195632,"low":0.3147482014388489,"drowsy":0.2589928057553957}}],"frame_prior":[{"seed":42,"val":0.4432581125983558,"test":0.2272481085636322,"qwk":-0.1837277802507015,"video_mean":0.1820105820105819,"video_majority":0.1820105820105819,"ci_low":0.1690864257997668,"ci_high":0.2724539815713983,"recall":{"alert":0.16196542311191992,"low":0.24010791366906475,"drowsy":0.28776978417266186}},{"seed":43,"val":0.429149665353063,"test":0.2592695057433026,"qwk":-0.1176405734619372,"video_mean":0.240824534942182,"video_majority":0.240824534942182,"ci_low":0.1649173949478792,"ci_high":0.3506745237863399,"recall":{"alert":0.21383075523202913,"low":0.4226618705035971,"drowsy":0.17086330935251798}},{"seed":44,"val":0.428548889992038,"test":0.2718352361659494,"qwk":-0.0771767203361593,"video_mean":0.2812081354280842,"video_majority":0.2812081354280842,"ci_low":0.1655631087150984,"ci_high":0.369145863210277,"recall":{"alert":0.25477707006369427,"low":0.4028776978417266,"drowsy":0.17985611510791366}}],"gru":[{"seed":42,"val":0.4081119207639121,"test":0.2678237242455468,"qwk":-0.0467416013894173,"video_mean":0.3443577356620835,"video_majority":0.3443577356620835,"ci_low":0.1826399672628104,"ci_high":0.3456096902573007,"recall":{"alert":0.09463148316651501,"low":0.4073741007194245,"drowsy":0.3489208633093525}},{"seed":43,"val":0.3670903034478973,"test":0.2444734645023392,"qwk":-0.1955995421058665,"video_mean":0.2639933166248955,"video_majority":0.3142857142857143,"ci_low":0.1904509481935279,"ci_high":0.3051143864016153,"recall":{"alert":0.10555050045495905,"low":0.414568345323741,"drowsy":0.25089928057553956}},{"seed":44,"val":0.3894576828658864,"test":0.2459297153993317,"qwk":-0.0968950802880614,"video_mean":0.2212121212121212,"video_majority":0.2212121212121212,"ci_low":0.1690229430991955,"ci_high":0.3313670329145807,"recall":{"alert":0.036396724294813464,"low":0.2823741007194245,"drowsy":0.5143884892086331}}],"gru_prior":[{"seed":42,"val":0.4186305870196336,"test":0.2474121153685161,"qwk":-0.0455506833493717,"video_mean":0.2074074074074074,"video_majority":0.2074074074074074,"ci_low":0.1945368619312713,"ci_high":0.2915195627485101,"recall":{"alert":0.02183803457688808,"low":0.3012589928057554,"drowsy":0.5413669064748201}},{"seed":43,"val":0.4633841359722222,"test":0.2673573344486544,"qwk":-0.0503338308666623,"video_mean":0.242063492063492,"video_majority":0.242063492063492,"ci_low":0.1613554398139939,"ci_high":0.3742404862345342,"recall":{"alert":0.2283894449499545,"low":0.3893884892086331,"drowsy":0.2014388489208633}},{"seed":44,"val":0.434620985401868,"test":0.2901951729179001,"qwk":-0.0607547880526371,"video_mean":0.2226808852195848,"video_majority":0.2226808852195848,"ci_low":0.1926005641196311,"ci_high":0.3768321675048399,"recall":{"alert":0.2556869881710646,"low":0.29136690647482016,"drowsy":0.3237410071942446}}]},"summary":{"RF-Prior":{"val":{"mean":0.43304460454260957,"sd":0.0024327874600775026},"test":{"mean":0.4530005213230841,"sd":0.002693912776573372},"qwk":{"mean":0.16773137743387903,"sd":0.0035887249652825355},"video_mean":null,"video_majority":null,"recall":{"alert":{"mean":0.4522292993630573,"sd":0.009629668102145914},"low":{"mean":0.3516187050359712,"sd":0.004121021308413524},"drowsy":{"mean":0.5665467625899281,"sd":0.0071942446043165575}}},"frame":{"val":{"mean":0.3705551047183657,"sd":0.006085300269256976},"test":{"mean":0.23233225295431528,"sd":0.014795582411242},"qwk":{"mean":-0.17489281040647278,"sd":0.029246012417170918},"video_mean":{"mean":0.22835102343335834,"sd":0.06598117719277588},"video_majority":{"mean":0.17626984008282517,"sd":0.042039973566977265},"recall":{"alert":{"mean":0.13466787989080983,"sd":0.04051946147081404},"low":{"mean":0.26888489208633093,"sd":0.043417653613573054},"drowsy":{"mean":0.3063549160671463,"sd":0.04766469834604547}}},"frame_prior":{"val":{"mean":0.43365222264781894,"sd":0.008324366286088845},"test":{"mean":0.25278428349096144,"sd":0.022990140662967357},"qwk":{"mean":-0.12618169134959933,"sd":0.05378657000875123},"video_mean":{"mean":0.23468108412694935,"sd":0.049883315266168335},"video_majority":{"mean":0.23468108412694935,"sd":0.049883315266168335},"recall":{"alert":{"mean":0.2101910828025478,"sd":0.046512749478187655},"low":{"mean":0.35521582733812945,"sd":0.10017598122260805},"drowsy":{"mean":0.21282973621103118,"sd":0.06505555879559564}}},"gru":{"val":{"mean":0.38821996902589856,"sd":0.020538798004451603},"test":{"mean":0.2527423013824059,"sd":0.013081175534003033},"qwk":{"mean":-0.11307874126111506,"sd":0.07573707672239226},"video_mean":{"mean":0.27652105783303343,"sd":0.06252134686967523},"video_majority":{"mean":0.29328519038663964,"sd":0.06420262527803201},"recall":{"alert":{"mean":0.07885956930542917,"sd":0.03717695710292888},"low":{"mean":0.36810551558752996,"sd":0.07433267054480217},"drowsy":{"mean":0.37140287769784175,"sd":0.13317552888855616}}},"gru_prior":{"val":{"mean":0.43887856946457465,"sd":0.022678520730003444},"test":{"mean":0.2683215409116902,"sd":0.0214078203910626},"qwk":{"mean":-0.0522131007562237,"sd":0.007774312924324783},"video_mean":{"mean":0.22405059489682808,"sd":0.017368596067972107},"video_majority":{"mean":0.22405059489682808,"sd":0.017368596067972107},"recall":{"alert":{"mean":0.16863815589930242,"sd":0.12786319126974646},"low":{"mean":0.3273381294964029,"sd":0.05396432801682553},"drowsy":{"mean":0.355515587529976,"sd":0.17217720245356358}}}}},"within":{"label":"Within-subject","runs":{"RF-Prior":[{"seed":42,"val":0.8124083137314414,"test":0.8113685138945593,"qwk":0.7353342615277004,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.8369175627240143,"low":0.7845744680851063,"drowsy":0.8130511463844797}},{"seed":43,"val":0.812999131967941,"test":0.818737264674832,"qwk":0.7494380144521193,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.8476702508960573,"low":0.7898936170212766,"drowsy":0.8192239858906526}},{"seed":44,"val":0.8081176928170555,"test":0.8172776460169658,"qwk":0.7464962636748872,"video_mean":null,"video_majority":null,"ci_low":null,"ci_high":null,"recall":{"alert":0.8405017921146953,"low":0.7925531914893617,"drowsy":0.8192239858906526}}],"frame":[{"seed":42,"val":0.9991113353879592,"test":0.9976295361332014,"qwk":0.9975538378834002,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9944189664182422,"ci_high":0.9996986374890444,"recall":{"alert":0.9973118279569892,"low":0.99822695035461,"drowsy":0.9973544973544973}},{"seed":43,"val":0.999108720066012,"test":0.9973314218650162,"qwk":0.9980003827962676,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9927544519563238,"ci_high":0.999707870456384,"recall":{"alert":0.9982078853046595,"low":0.9955673758865248,"drowsy":0.9982363315696648}},{"seed":44,"val":0.998517401714434,"test":0.9970370442071692,"qwk":0.9964474340125066,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9932260263382892,"ci_high":0.9994072211163528,"recall":{"alert":0.9973118279569892,"low":0.9946808510638298,"drowsy":0.9991181657848325}}],"frame_prior":[{"seed":42,"val":0.9979243876897004,"test":0.9961469086057252,"qwk":0.9957747708355305,"video_mean":1.0,"video_majority":1.0,"ci_low":0.992269540306649,"ci_high":0.998812332594328,"recall":{"alert":0.9946236559139785,"low":0.9964539007092199,"drowsy":0.9973544973544973}},{"seed":43,"val":0.9970348536764572,"test":0.9976256263071872,"qwk":0.9968929433311022,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9931012700922744,"ci_high":1.0,"recall":{"alert":0.9991039426523297,"low":0.9946808510638298,"drowsy":0.9991181657848325}},{"seed":44,"val":0.9976294230425784,"test":0.9979229700317678,"qwk":0.9984447348097236,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9942621216690782,"ci_high":1.0,"recall":{"alert":0.9982078853046595,"low":0.9964539007092199,"drowsy":0.9991181657848325}}],"gru":[{"seed":42,"val":0.9985144720805156,"test":0.9979260996503706,"qwk":0.9977766948653892,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9956090398813237,"ci_high":0.9994201536779048,"recall":{"alert":0.9973118279569892,"low":0.99822695035461,"drowsy":0.9982363315696648}},{"seed":43,"val":0.9994081742994788,"test":0.9988149017714292,"qwk":0.9984440434025428,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9972814135562948,"ci_high":1.0,"recall":{"alert":0.9991039426523297,"low":0.999113475177305,"drowsy":0.9982363315696648}},{"seed":44,"val":0.9988115854530432,"test":0.9979205455743932,"qwk":0.997776673793421,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9949494926966432,"ci_high":0.9997065282662656,"recall":{"alert":0.9955197132616488,"low":0.99822695035461,"drowsy":1.0}}],"gru_prior":[{"seed":42,"val":0.9979202311736932,"test":0.998220174051194,"qwk":0.9986660169192336,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9952697831918924,"ci_high":1.0,"recall":{"alert":0.9973118279569892,"low":0.99822695035461,"drowsy":0.9991181657848325}},{"seed":43,"val":0.9979211998094516,"test":0.9982226846646274,"qwk":0.9986660232407344,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9958942790759308,"ci_high":0.9997094430604804,"recall":{"alert":0.9982078853046595,"low":0.99822695035461,"drowsy":0.9982363315696648}},{"seed":44,"val":0.9988115996139288,"test":0.9979240299931564,"qwk":0.9977787018939032,"video_mean":1.0,"video_majority":1.0,"ci_low":0.9942686947294024,"ci_high":1.0,"recall":{"alert":0.9991039426523297,"low":0.9964539007092199,"drowsy":0.9982363315696648}}]},"summary":{"RF-Prior":{"val":{"mean":0.811175046172146,"sd":0.0026641741122827313},"test":{"mean":0.815794474862119,"sd":0.0039018546258631163},"qwk":{"mean":0.7437561798849024,"sd":0.007440430499666474},"video_mean":null,"video_majority":null,"recall":{"alert":{"mean":0.8416965352449223,"sd":0.005475000830293707},"low":{"mean":0.7890070921985815,"sd":0.004062567105457307},"drowsy":{"mean":0.8171663727219283,"sd":0.003563890550553261}}},"frame":{"val":{"mean":0.9989124857228017,"sd":0.0003421552867166321},"test":{"mean":0.9973326674017956,"sd":0.0002962479267855366},"qwk":{"mean":0.9973338848973915,"sd":0.0007994979476439106},"video_mean":{"mean":1.0,"sd":0.0},"video_majority":{"mean":1.0,"sd":0.0},"recall":{"alert":{"mean":0.9976105137395459,"sd":0.0005173389508867824},"low":{"mean":0.9961583924349883,"sd":0.001845448581087033},"drowsy":{"mean":0.9982363315696648,"sd":0.0008818342151675762}}},"frame_prior":{"val":{"mean":0.9975295548029118,"sd":0.000453098156197633},"test":{"mean":0.9972318349815601,"sd":0.0009512635036484354},"qwk":{"mean":0.9970374829921188,"sd":0.0013408376825989883},"video_mean":{"mean":1.0,"sd":0.0},"video_majority":{"mean":1.0,"sd":0.0},"recall":{"alert":{"mean":0.9973118279569894,"sd":0.0023707449023876166},"low":{"mean":0.9958628841607565,"sd":0.0010236706900525775},"drowsy":{"mean":0.998530276308054,"sd":0.001018254443015245}}},"gru":{"val":{"mean":0.9989114106110125,"sd":0.00045513702405721384},"test":{"mean":0.9982205156653977,"sd":0.0005147609583315913},"qwk":{"mean":0.9979991373537844,"sd":0.0003852999406662089},"video_mean":{"mean":1.0,"sd":0.0},"video_majority":{"mean":1.0,"sd":0.0},"recall":{"alert":{"mean":0.9973118279569891,"sd":0.0017921146953404632},"low":{"mean":0.9985224586288416,"sd":0.0005118353450262567},"drowsy":{"mean":0.9988242210464433,"sd":0.001018254443015245}}},"gru_prior":{"val":{"mean":0.9982176768656913,"sd":0.0005143524158778774},"test":{"mean":0.998122296236326,"sd":0.00017170819194309013},"qwk":{"mean":0.9983702473512904,"sd":0.0005122933936003759},"video_mean":{"mean":1.0,"sd":0.0},"video_majority":{"mean":1.0,"sd":0.0},"recall":{"alert":{"mean":0.9982078853046595,"sd":0.0008960573476702316},"low":{"mean":0.9976359338061466,"sd":0.0010236706900525134},"drowsy":{"mean":0.998530276308054,"sd":0.0005091272215076546}}}}}},"h3":[{"model":"RF-Prior","disjoint":0.4530005213230841,"within":0.815794474862119,"gap":0.3627939535390349},{"model":"frame","disjoint":0.23233225295431528,"within":0.9973326674017956,"gap":0.7650004144474803},{"model":"frame_prior","disjoint":0.25278428349096144,"within":0.9972318349815601,"gap":0.7444475514905986},{"model":"gru","disjoint":0.2527423013824059,"within":0.9982205156653977,"gap":0.7454782142829919},{"model":"gru_prior","disjoint":0.2683215409116902,"within":0.998122296236326,"gap":0.7298007553246357}],"effects":{"disjoint":{"seeds":[42,43,44],"temporal":{"mean":0.017973652924409705,"sd":0.011061586298412638,"seeds":[0.02975395378178372,0.016358672108679,0.007808332882766389]},"prior":{"mean":0.0180156350329652,"sd":0.025006590542776982,"seeds":[-0.010821661900130841,0.03115471334964237,0.03371385364938406]},"interaction":{"mean":-0.004872791007361811,"sd":0.02253451613339981,"seeds":[-0.01917989395379971,-0.01654168680665441,0.021103207738368684]},"cells":{"frame":{"mean":0.23233225295431528,"seeds":[0.2284798234868632,0.219843948990333,0.2486729863857497]},"frame_prior":{"mean":0.25278428349096144,"seeds":[0.2272481085636322,0.2592695057433026,0.2718352361659494]},"gru":{"mean":0.2527423013824059,"seeds":[0.2678237242455468,0.2444734645023392,0.2459297153993317]},"gru_prior":{"mean":0.2683215409116902,"seeds":[0.2474121153685161,0.2673573344486544,0.2901951729179001]}}},"within":{"seeds":[42,43,44],"temporal":{"mean":0.000889154759183941,"sd":0.0003937040916472039,"seeds":[0.001184914481318966,0.0010402691319265633,0.00044228066430629376]},"prior":{"mean":-9.952592465367616e-05,"sd":0.000521255185587552,"seeds":[-0.0005942765633264457,-0.0001490063323154045,0.00044470512168082177]},"interaction":{"mean":2.612991163812121e-06,"sd":0.001536407376979012,"seeds":[0.0017767019282995955,-0.0008864215489727822,-0.0008824414058353769]},"cells":{"frame":{"mean":0.9973326674017956,"seeds":[0.9976295361332014,0.9973314218650162,0.9970370442071692]},"frame_prior":{"mean":0.9972318349815601,"seeds":[0.9961469086057252,0.9976256263071872,0.9979229700317678]},"gru":{"mean":0.9982205156653977,"seeds":[0.9979260996503706,0.9988149017714292,0.9979205455743932]},"gru_prior":{"mean":0.998122296236326,"seeds":[0.998220174051194,0.9982226846646274,0.9979240299931564]}}}},"confusion":{"RF-Prior":{"mean":[[0.452229,0.188656,0.359114],[0.306055,0.351619,0.342326],[0.297062,0.136391,0.566547]],"by_seed":{"42":[[0.44495,0.199272,0.355778],[0.303058,0.355216,0.341727],[0.295863,0.130396,0.573741]],"43":[[0.44859,0.191083,0.360328],[0.302158,0.352518,0.345324],[0.294964,0.145683,0.559353]],"44":[[0.463148,0.175614,0.361237],[0.31295,0.347122,0.339928],[0.30036,0.133094,0.566547]]}},"CNN-GRU-Fusion":{"mean":[[0.168638,0.478617,0.352745],[0.28747,0.327338,0.385192],[0.271583,0.372902,0.355516]],"by_seed":{"42":[[0.021838,0.480437,0.497725],[0.152878,0.301259,0.545863],[0.154676,0.303957,0.541367]],"43":[[0.228389,0.567789,0.203822],[0.328237,0.389388,0.282374],[0.315647,0.482914,0.201439]],"44":[[0.255687,0.387625,0.356688],[0.381295,0.291367,0.327338],[0.344424,0.331835,0.323741]]}}},"confusion_labels":["Alert","Low-vigilant","Drowsy"],"meta":{"windows":22553,"subjects":60,"videos":182,"disjoint":{"train":15609,"val":3621,"test":3323},"within":{"train":15797,"val":3378,"test":3378},"hashes":{"windows":"2782e8a02cd388e16691bf51fe4402abeebdeaa2c3cedfb042ec87171e5d5a87","subject_split":"a3ea8514aa29f968370574d34dd815d4f9f9d8036932accdde8c4c914db2d6fb","within_split":"43bcc072d8db9aff1b27d66968a6184d2b763f9d62dcd0cdb1677228b8c96a45"},"gate":{"mean":0.689,"std":0.278,"low_sat":0.002,"high_sat":0.0404,"alert":0.691,"low":0.687,"drowsy":0.688,"subject_range":[0.658,0.717]},"rf_repro":{"test":0.453386,"orig":0.453001,"delta":0.000385}}};
+
+const METRICS = {
+  test:   { label: "Test Macro-F1", short: "test Macro-F1", kind: "macro", max: 1.05 },
+  val:    { label: "Validation Macro-F1", short: "val Macro-F1", kind: "macro", max: 1.05 },
+  qwk:    { label: "Test QWK", short: "test QWK", kind: "qwk", max: 1.00 },
+  video:  { label: "Video Macro-F1 (mean-prob)", short: "video Macro-F1", kind: "macro", max: 1.05 },
+  alert:  { label: "Alert recall", short: "alert recall", kind: "macro", max: 1.05 },
+  low:    { label: "Low-vigilant recall", short: "low-vigilant recall", kind: "macro", max: 1.05 },
+  drowsy: { label: "Drowsy recall", short: "drowsy recall", kind: "macro", max: 1.05 }
+};
+const MODEL_ORDER = DATA.models.map(m => m.key);
+const MODEL_LABEL = Object.fromEntries(DATA.models.map(m => [m.key, m.label]));
+const SPLIT_LABEL = { disjoint: "Subject-disjoint", within: "Within-subject" };
+const state = {
+  split: "disjoint",
+  metric: "test",
+  models: new Set(MODEL_ORDER),
+  showSeeds: false,
+  confSeed: "mean"
+};
+
+function css(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function tokens() {
+  return {
+    ink: css("--ink"), muted: css("--muted"), line: css("--line"),
+    grid: css("--grid"), surface: css("--surface"), accent: css("--accent"),
+    s1: css("--series-1"), s2: css("--series-2"), s3: css("--series-3"),
+    s4: css("--series-4"), s5: css("--series-5"), lineStrong: css("--line-strong")
+  };
+}
+function fmt(v, digits = 3) {
+  return v === null || v === undefined || Number.isNaN(v) ? "—" : Number(v).toFixed(digits);
+}
+function signed(v) {
+  return v === null || v === undefined ? "—" : (v >= 0 ? "+" : "") + Number(v).toFixed(3);
+}
+function getSummary(split, model) {
+  return DATA.splits[split].summary[model];
+}
+function getValue(split, model, metric) {
+  const s = getSummary(split, model);
+  if (!s) return null;
+  if (metric === "video") return s.video_mean ? s.video_mean.mean : null;
+  if (metric === "alert" || metric === "low" || metric === "drowsy") {
+    return s.recall[metric] ? s.recall[metric].mean : null;
+  }
+  return s[metric] ? s[metric].mean : null;
+}
+function getSd(split, model, metric) {
+  const s = getSummary(split, model);
+  if (!s) return null;
+  if (metric === "video") return s.video_mean ? s.video_mean.sd : null;
+  if (metric === "alert" || metric === "low" || metric === "drowsy") {
+    return s.recall[metric] ? s.recall[metric].sd : null;
+  }
+  return s[metric] ? s[metric].sd : null;
+}
+function getSeeds(split, model, metric) {
+  const rows = DATA.splits[split].runs[model] || [];
+  return rows.map(r => {
+    if (metric === "video") return { seed: r.seed, value: r.video_mean };
+    if (metric === "alert" || metric === "low" || metric === "drowsy") {
+      return { seed: r.seed, value: r.recall[metric] };
+    }
+    return { seed: r.seed, value: r[metric] };
+  }).filter(x => x.value !== null && x.value !== undefined);
+}
+function plot(id, traces, layout) {
+  const el = document.getElementById(id);
+  if (!window.Plotly) {
+    el.innerHTML = '<p class="fallback">Chart library unavailable; the table view carries the same values.</p>';
+    return;
+  }
+  const config = { displayModeBar: false, responsive: true, staticPlot: false };
+  if (el.data) Plotly.react(el, traces, layout, config);
+  else Plotly.newPlot(el, traces, layout, config);
+}
+function baseLayout(t, overrides = {}) {
+  return Object.assign({
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(0,0,0,0)",
+    font: { family: "Inter, system-ui, sans-serif", size: 11, color: t.ink },
+    margin: { l: 112, r: 22, t: 8, b: 38 },
+    showlegend: false,
+    hoverlabel: { bgcolor: t.surface, bordercolor: t.line, font: { color: t.ink, family: "Inter, system-ui, sans-serif", size: 11 } },
+    xaxis: { gridcolor: t.grid, zeroline: false, linecolor: t.line, tickfont: { size: 10 }, tickformat: ".2f", automargin: true },
+    yaxis: { gridcolor: "rgba(0,0,0,0)", zeroline: false, linecolor: t.line, tickfont: { size: 10 }, automargin: true }
+  }, overrides);
+}
+
+function renderKPIs() {
+  const rf = getValue("disjoint", "RF-Prior", "test");
+  let best = null;
+  for (const key of MODEL_ORDER) {
+    if (key === "RF-Prior") continue;
+    const v = getValue("disjoint", key, "test");
+    if (v !== null && (!best || v > best.value)) best = { key, value: v };
+  }
+  const frameGap = DATA.h3.find(x => x.model === "frame");
+  const cnnWithin = MODEL_ORDER.filter(k => k !== "RF-Prior").map(k => getValue("within", k, "test")).filter(v => v !== null);
+  document.getElementById("kpi-rf").textContent = fmt(rf);
+  document.getElementById("kpi-cnn").textContent = fmt(best.value);
+  document.getElementById("kpi-cnn-note").textContent = MODEL_LABEL[best.key] + " · strict negative";
+  document.getElementById("kpi-gap").textContent = signed(frameGap.gap);
+  document.getElementById("kpi-sat").textContent = fmt(Math.min(...cnnWithin)) + "–" + fmt(Math.max(...cnnWithin));
+}
+
+function renderMain() {
+  const t = tokens();
+  const metric = METRICS[state.metric];
+  const models = MODEL_ORDER.filter(k => state.models.has(k));
+  const splits = state.split === "both" ? ["disjoint", "within"] : [state.split];
+  const usable = models.filter(k => splits.some(s => getValue(s, k, state.metric) !== null));
+  const labels = usable.map(k => MODEL_LABEL[k]);
+  const ypos = usable.map((_, i) => i);
+  const traces = [];
+  const splitColor = { disjoint: t.s1, within: t.s2 };
+  const offsetFor = (i) => state.split === "both" ? (i === 0 ? -0.18 : 0.18) : 0;
+  splits.forEach((split, si) => {
+    const xs = [], ys = [], errs = [], customs = [];
+    usable.forEach((key, i) => {
+      const v = getValue(split, key, state.metric);
+      const sd = getSd(split, key, state.metric);
+      if (v === null) return;
+      xs.push(v); ys.push(ypos[i] + offsetFor(si)); errs.push(sd || 0);
+      customs.push([MODEL_LABEL[key], SPLIT_LABEL[split], v, sd]);
+    });
+    traces.push({
+      type: "bar", orientation: "h", name: SPLIT_LABEL[split],
+      x: xs, y: ys, width: state.split === "both" ? 0.30 : 0.52,
+      marker: { color: splitColor[split], line: { width: 0 } },
+      error_x: { type: "data", array: errs, visible: true, color: t.muted, thickness: 1, width: 3 },
+      customdata: customs,
+      hovertemplate: "%{customdata[0]}<br>%{customdata[1]} · %{x:.3f} ± %{customdata[3]:.3f}<extra></extra>"
+    });
+    if (state.showSeeds) {
+      const sx = [], sy = [], sc = [];
+      usable.forEach((key, i) => {
+        getSeeds(split, key, state.metric).forEach((s, si2) => {
+          sx.push(s.value); sy.push(ypos[i] + offsetFor(si) + (si2 - 1) * 0.035);
+          sc.push([MODEL_LABEL[key], s.seed, s.value]);
+        });
+      });
+      traces.push({
+        type: "scatter", mode: "markers", x: sx, y: sy, showlegend: false,
+        marker: { size: 5, color: splitColor[split], opacity: 0.55, line: { width: 0 } },
+        customdata: sc, hovertemplate: "%{customdata[0]} · seed %{customdata[1]}<br>%{x:.3f}<extra></extra>"
+      });
+    }
+  });
+  const shapes = [];
+  const annotations = [];
+  if (state.metric === "test" && splits.includes("disjoint")) {
+    shapes.push({ type: "line", x0: 0.167, x1: 0.167, y0: -0.7, y1: usable.length - 0.3, line: { color: t.muted, width: 1, dash: "dot" } });
+    annotations.push({ x: 0.167, y: usable.length - 0.25, text: "majority 0.167", showarrow: false, xanchor: "left", yanchor: "bottom", font: { size: 9, color: t.muted } });
+  }
+  if (state.metric === "qwk") {
+    shapes.push({ type: "line", x0: 0, x1: 0, y0: -0.7, y1: usable.length - 0.3, line: { color: t.muted, width: 1, dash: "dot" } });
+  }
+  const xRange = state.metric === "qwk" ? [-0.25, 1.02] : [0, 1.04];
+  const layout = baseLayout(t, {
+    xaxis: Object.assign(baseLayout(t).xaxis, { range: xRange, title: { text: metric.label, font: { size: 10, color: t.muted }, standoff: 8 } }),
+    yaxis: Object.assign(baseLayout(t).yaxis, { tickmode: "array", tickvals: ypos, ticktext: labels, range: [Math.max(0.7, usable.length - 0.3), -0.7] }),
+    margin: { l: 128, r: 22, t: 18, b: 44 },
+    shapes, annotations,
+    showlegend: state.split === "both",
+    legend: { orientation: "h", x: 0, y: 1.12, font: { size: 10, color: t.muted } },
+    barmode: "overlay", bargap: state.split === "both" ? 0.12 : 0.35
+  });
+  plot("main-chart", traces, layout);
+  document.getElementById("main-sub").textContent = metric.short + " · " + (state.split === "both" ? "both splits" : SPLIT_LABEL[state.split]) + " · mean ± seed SD";
+  document.getElementById("main-tag").textContent = metric.label;
+  renderMainTable(usable, splits, metric);
+}
+
+function renderMainTable(models, splits, metric) {
+  const el = document.getElementById("main-table");
+  if (!models.length) { el.innerHTML = '<p class="fallback">No model has this metric for the selected split.</p>'; return; }
+  const head = models.map(k => "<th>" + MODEL_LABEL[k] + "</th>").join("");
+  let html = "<table><thead><tr><th>Model</th>" + head + "</tr></thead><tbody>";
+  const row = (label, getter) => "<tr><td>" + label + "</td>" + models.map(k => "<td>" + getter(k) + "</td>").join("") + "</tr>";
+  if (state.split === "both") {
+    html += row("Subject-disjoint", k => fmt(getValue("disjoint", k, state.metric)) + " ± " + fmt(getSd("disjoint", k, state.metric)));
+    html += row("Within-subject", k => fmt(getValue("within", k, state.metric)) + " ± " + fmt(getSd("within", k, state.metric)));
+    html += row("Gap", k => {
+      const a = getValue("disjoint", k, state.metric), b = getValue("within", k, state.metric);
+      return a === null || b === null ? "—" : signed(b - a);
+    });
+  } else {
+    html += row(SPLIT_LABEL[state.split], k => fmt(getValue(state.split, k, state.metric)) + " ± " + fmt(getSd(state.split, k, state.metric)));
+    html += row("Seeds", k => getSeeds(state.split, k, state.metric).map(s => fmt(s.value)).join(" / ") || "—");
+  }
+  html += "</tbody></table>";
+  el.innerHTML = html;
+}
+
+function renderRecall() {
+  const el = document.getElementById("recall-table");
+  const t = tokens();
+  const splits = state.split === "both" ? ["disjoint", "within"] : [state.split];
+  document.getElementById("recall-tag").textContent = state.split === "both" ? "both splits" : SPLIT_LABEL[state.split];
+  const classes = [["alert", "Alert"], ["low", "Low-vigilant"], ["drowsy", "Drowsy"]];
+  let html = "";
+  splits.forEach(split => {
+    if (splits.length > 1) html += '<p class="sub" style="margin:8px 0 2px">' + SPLIT_LABEL[split] + "</p>";
+    html += '<div class="table-scroll"><table class="matrix"><thead><tr><th></th>' + classes.map(c => "<th>" + c[1] + "</th>").join("") + "</tr></thead><tbody>";
+    MODEL_ORDER.forEach(key => {
+      html += '<tr><td class="rowhead">' + MODEL_LABEL[key] + "</td>";
+      classes.forEach(([metric]) => {
+        const v = getValue(split, key, metric);
+        const pct = Math.round(4 + 30 * (v || 0));
+        const bg = "color-mix(in srgb, var(--accent) " + pct + "%, var(--surface))";
+        html += '<td class="heat" style="background:' + bg + '" title="' + MODEL_LABEL[key] + " · " + metric + ": " + fmt(v) + '">' + fmt(v) + "</td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+  });
+  el.innerHTML = html;
+}
+
+function renderConfusion() {
+  const el = document.getElementById("conf-grid");
+  const labels = DATA.confusion_labels;
+  const seed = state.confSeed;
+  const models = ["RF-Prior", "CNN-GRU-Fusion"];
+  const display = { "RF-Prior": "RF-Prior", "CNN-GRU-Fusion": "CNN-GRU-Fusion" };
+  const test = { "RF-Prior": 0.453, "CNN-GRU-Fusion": 0.268 };
+  let html = "";
+  models.forEach(model => {
+    const block = DATA.confusion[model];
+    const matrix = seed === "mean" ? block.mean : block.by_seed[seed];
+    html += '<div class="conf-block"><div class="conf-title"><strong>' + display[model] + '</strong><span>test F1 ' + fmt(test[model]) + '</span></div>';
+    html += '<div class="table-scroll"><table class="matrix"><thead><tr><th>true \\ pred</th>' + labels.map(l => "<th>" + l + "</th>").join("") + "</tr></thead><tbody>";
+    labels.forEach((trueLabel, i) => {
+      html += '<tr><td class="rowhead">' + trueLabel + "</td>";
+      labels.forEach((_, j) => {
+        const v = matrix[i][j];
+        const pct = Math.round(4 + 36 * v);
+        const bg = "color-mix(in srgb, var(--accent) " + pct + "%, var(--surface))";
+        html += '<td class="heat" style="background:' + bg + '" title="' + trueLabel + " → " + labels[j] + ": " + Math.round(v * 100) + '%">' + Math.round(v * 100) + "%</td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table></div></div>";
+  });
+  el.innerHTML = html;
+  document.getElementById("conf-note").textContent = seed === "mean"
+    ? "3-seed mean; RF-Prior keeps 45% alert recall, CNN-GRU-Fusion collapses alert into low-vigilant and drowsy."
+    : "Seed " + seed + "; row-normalized. RF-Prior keeps alert recall; CNN-GRU-Fusion collapses it.";
+}
+
+function renderH3() {
+  const t = tokens();
+  const models = MODEL_ORDER;
+  const y = models.map((_, i) => i);
+  const lines = [], d1 = [], d2 = [];
+  models.forEach((key, i) => {
+    const a = getValue("disjoint", key, "test");
+    const b = getValue("within", key, "test");
+    lines.push({ type: "scatter", mode: "lines", x: [a, b], y: [i, i], showlegend: false, hoverinfo: "skip", line: { color: t.lineStrong, width: 2 } });
+    d1.push([a, i, MODEL_LABEL[key], a]);
+    d2.push([b, i, MODEL_LABEL[key], b, DATA.h3.find(x => x.model === key).gap]);
+  });
+  const traces = [
+    ...lines,
+    { type: "scatter", mode: "markers", name: "Subject-disjoint", x: d1.map(d => d[0]), y: d1.map(d => d[1]), marker: { size: 9, color: t.s1, line: { width: 0 } }, customdata: d1, hovertemplate: "%{customdata[2]}<br>subject-disjoint %{x:.3f}<extra></extra>" },
+    { type: "scatter", mode: "markers", name: "Within-subject", x: d2.map(d => d[0]), y: d2.map(d => d[1]), marker: { size: 9, color: t.s2, line: { width: 0 } }, customdata: d2, hovertemplate: "%{customdata[2]}<br>within %{x:.3f}<br>gap %{customdata[4]:+.3f}<extra></extra>" }
+  ];
+  const layout = baseLayout(t, {
+    xaxis: Object.assign(baseLayout(t).xaxis, { range: [0, 1.12], title: { text: "window Macro-F1", font: { size: 10, color: t.muted }, standoff: 8 } }),
+    yaxis: Object.assign(baseLayout(t).yaxis, { tickmode: "array", tickvals: y, ticktext: models.map(k => MODEL_LABEL[k]), range: [models.length - 0.3, -0.7] }),
+    showlegend: true, legend: { orientation: "h", x: 0, y: 1.16, font: { size: 10, color: t.muted } },
+    margin: { l: 128, r: 52, t: 30, b: 42 },
+    annotations: models.map((key, i) => ({ x: getValue("within", key, "test") + 0.025, y: i, text: signed(DATA.h3.find(x => x.model === key).gap), showarrow: false, xanchor: "left", font: { size: 9, color: t.s2 }, bgcolor: "rgba(0,0,0,0)" }))
+  });
+  plot("h3-chart", traces, layout);
+  let html = '<table><thead><tr><th>Model</th><th>Subject-disjoint</th><th>Within</th><th>Gap</th></tr></thead><tbody>';
+  models.forEach(key => {
+    const a = getValue("disjoint", key, "test"), b = getValue("within", key, "test");
+    html += "<tr><td>" + MODEL_LABEL[key] + "</td><td>" + fmt(a) + "</td><td>" + fmt(b) + "</td><td>" + signed(b - a) + "</td></tr>";
+  });
+  html += "</tbody></table>";
+  document.getElementById("h3-table").innerHTML = html;
+}
+
+function renderEffects() {
+  const t = tokens();
+  const e = DATA.effects.disjoint;
+  const defs = [
+    ["Temporal", "GRU − Frame", e.temporal],
+    ["Prior", "Prior − No prior", e.prior],
+    ["Interaction", "GRU effect − Frame effect", e.interaction]
+  ];
+  document.getElementById("effect-cards").innerHTML = defs.map(([name, sub, x]) =>
+    '<div class="effect"><div class="e-label">' + name + '</div><div class="e-value">' + signed(x.mean) + '</div><div class="e-seeds">± ' + fmt(x.sd) + ' · ' + x.seeds.map(v => signed(v)).join(" / ") + '</div></div>'
+  ).join("");
+  const cats = defs.map(d => d[0]);
+  const traces = [];
+  defs.forEach((_, i) => {
+    traces.push({ type: "scatter", mode: "markers", x: [i, i, i], y: defs[i][2].seeds, showlegend: false, marker: { size: 6, color: t.muted, opacity: 0.55, line: { width: 0 } }, hovertemplate: cats[i] + " seed: %{y:+.3f}<extra></extra>" });
+  });
+  traces.push({ type: "scatter", mode: "markers", x: [0, 1, 2], y: defs.map(d => d[2].mean), showlegend: false, marker: { size: 11, symbol: "diamond", color: t.accent, line: { width: 2, color: t.surface } }, hovertemplate: "%{x}<br>mean %{y:+.3f}<extra></extra>" });
+  const layout = baseLayout(t, {
+    xaxis: Object.assign(baseLayout(t).xaxis, { tickmode: "array", tickvals: [0, 1, 2], ticktext: cats, range: [-0.5, 2.5], zeroline: false, title: { text: "", font: { size: 10 } } }),
+    yaxis: Object.assign(baseLayout(t).yaxis, { range: [-0.05, 0.06], zeroline: true, zerolinecolor: t.lineStrong, zerolinewidth: 1, tickformat: "+.2f", title: { text: "effect on test Macro-F1", font: { size: 10, color: t.muted }, standoff: 8 } }),
+    margin: { l: 54, r: 18, t: 8, b: 38 }
+  });
+  plot("effect-chart", traces, layout);
+}
+
+function renderAll() {
+  renderKPIs();
+  renderMain();
+  renderRecall();
+  renderConfusion();
+  renderH3();
+  renderEffects();
+}
+
+function buildChips() {
+  const el = document.getElementById("model-chips");
+  el.innerHTML = DATA.models.map(m => '<button type="button" class="chip" data-model="' + m.key + '" aria-pressed="true">' + m.label + "</button>").join("");
+  el.querySelectorAll("button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.model;
+      if (state.models.has(key)) state.models.delete(key); else state.models.add(key);
+      btn.setAttribute("aria-pressed", state.models.has(key) ? "true" : "false");
+      renderMain();
+    });
+  });
+}
+
+document.querySelectorAll(".segmented button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.split = btn.dataset.split;
+    document.querySelectorAll(".segmented button").forEach(b => {
+      const on = b === btn;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    renderMain();
+    renderRecall();
+  });
+});
+document.getElementById("metric").addEventListener("change", e => { state.metric = e.target.value; renderMain(); });
+document.getElementById("show-seeds").addEventListener("change", e => { state.showSeeds = e.target.checked; renderMain(); });
+document.getElementById("conf-seed").addEventListener("change", e => { state.confSeed = e.target.value; renderConfusion(); });
+
+buildChips();
+renderAll();
+const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+if (mq && mq.addEventListener) mq.addEventListener("change", renderAll);
+if (window.MutationObserver) {
+  new MutationObserver(renderAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+}
+</script>
