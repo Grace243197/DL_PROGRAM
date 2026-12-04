@@ -1,0 +1,97 @@
+{
+  "created_at": "2026-12-03T08:47:56.556395+00:00",
+  "split_column": "split",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "n_test_windows": 3323,
+  "n_test_videos": 27,
+  "n_test_subjects": 9,
+  "per_seed": [
+    {
+      "seed": 42,
+      "window_macro_f1": 0.45409258349641995,
+      "window_macro_f1_ci": {
+        "mean": 0.4529872210743199,
+        "low": 0.3645033841139853,
+        "high": 0.540800646432475,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "video_macro_f1_mean_prob": 0.556390977443609,
+      "video_macro_f1_majority": 0.5643274853801169,
+      "video_macro_f1_mean_prob_ci": {
+        "mean": 0.5486565997029672,
+        "low": 0.34064327485380114,
+        "high": 0.711140350877193,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "num_videos": 27,
+      "per_class_recall": {
+        "alert": 0.44494995450409464,
+        "low_vigilant": 0.3552158273381295,
+        "drowsy": 0.5737410071942446
+      }
+    },
+    {
+      "seed": 43,
+      "window_macro_f1": 0.44993204772865475,
+      "window_macro_f1_ci": {
+        "mean": 0.448672514853426,
+        "low": 0.3600189273724761,
+        "high": 0.5363986950901198,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "video_macro_f1_mean_prob": 0.5111029321555637,
+      "video_macro_f1_majority": 0.47924297924297926,
+      "video_macro_f1_mean_prob_ci": {
+        "mean": 0.5008431955333353,
+        "low": 0.29288358700123407,
+        "high": 0.6790298490937874,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "num_videos": 27,
+      "per_class_recall": {
+        "alert": 0.44858962693357596,
+        "low_vigilant": 0.35251798561151076,
+        "drowsy": 0.5593525179856115
+      }
+    },
+    {
+      "seed": 44,
+      "window_macro_f1": 0.4549769327441777,
+      "window_macro_f1_ci": {
+        "mean": 0.45367612896759635,
+        "low": 0.36717170620854284,
+        "high": 0.5390312848589561,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "video_macro_f1_mean_prob": 0.5111029321555637,
+      "video_macro_f1_majority": 0.47924297924297926,
+      "video_macro_f1_mean_prob_ci": {
+        "mean": 0.5008431955333353,
+        "low": 0.29288358700123407,
+        "high": 0.6790298490937874,
+        "n_boot": 1000,
+        "metric": "macro_f1"
+      },
+      "num_videos": 27,
+      "per_class_recall": {
+        "alert": 0.46314831665150136,
+        "low_vigilant": 0.3471223021582734,
+        "drowsy": 0.5665467625899281
+      }
+    }
+  ],
+  "mean": {
+    "window_macro_f1": 0.4530005213230841,
+    "video_macro_f1_mean_prob": 0.5261989472515788,
+    "video_macro_f1_majority": 0.5076044812886918
+  }
+}
