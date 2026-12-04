@@ -51,7 +51,15 @@ from src.model.dataset import (
 )
 
 CACHE_FILES = ("features.npy", "valid_mask.npy", "priors.npy", "index.csv", "meta.json")
-CORRUPTIONS = ("low_light", "blur", "eye_occlusion", "mouth_occlusion")
+CORRUPTIONS = (
+    "low_light",
+    "blur",
+    "eye_occlusion",
+    "mouth_occlusion",
+    "eye_occlusion_rand",
+    "mouth_occlusion_rand",
+    "noise_block",
+)
 
 
 def _resolve_npz(path: str) -> Path:
@@ -59,7 +67,50 @@ def _resolve_npz(path: str) -> Path:
     return candidate if candidate.is_absolute() else ROOT / candidate
 
 
-def corrupt_frames(frames: np.ndarray, corruption: str) -> np.ndarray:
+def _random_patch(rng: np.random.Generator, height: int, width: int) -> np.ndarray:
+    """Return a random noise or solid-color BGR patch."""
+    if rng.random() < 0.5:
+        return rng.integers(0, 256, size=(height, width, 3), dtype=np.uint8)
+    color = rng.integers(0, 256, size=(1, 1, 3), dtype=np.uint8)
+    return np.broadcast_to(color, (height, width, 3)).copy()
+
+
+def _apply_random_block(
+    frames: np.ndarray,
+    rng: np.random.Generator,
+    center_x: int,
+    center_y: int,
+    width_range: tuple[int, int],
+    height_range: tuple[int, int],
+) -> np.ndarray:
+    """Paste a randomized occluder at a jittered location on a random frame subset."""
+    out = frames.astype(np.float32).copy()
+    height = int(rng.integers(height_range[0], height_range[1] + 1))
+    width = int(rng.integers(width_range[0], width_range[1] + 1))
+    cx = int(center_x + rng.integers(-12, 13))
+    cy = int(center_y + rng.integers(-8, 9))
+    x0 = int(np.clip(cx - width // 2, 0, 159 - width + 1))
+    y0 = int(np.clip(cy - height // 2, 0, 159 - height + 1))
+    x1, y1 = x0 + width, y0 + height
+    patch = _random_patch(rng, height, width)
+    alpha = float(rng.uniform(0.65, 1.0))
+    apply_probability = float(rng.uniform(0.6, 1.0))
+    for index in range(out.shape[0]):
+        if rng.random() > apply_probability:
+            continue
+        frame_alpha = float(np.clip(alpha + rng.uniform(-0.1, 0.1), 0.5, 1.0))
+        region = out[index, y0:y1, x0:x1]
+        region *= 1.0 - frame_alpha
+        region += frame_alpha * patch.astype(np.float32)
+        out[index, y0:y1, x0:x1] = region
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def corrupt_frames(
+    frames: np.ndarray,
+    corruption: str,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
     """Apply one corruption to a [T, H, W, 3] BGR uint8 window."""
     if corruption == "low_light":
         return np.clip(frames.astype(np.float32) * 0.35, 0, 255).astype(np.uint8)
@@ -73,6 +124,16 @@ def corrupt_frames(frames: np.ndarray, corruption: str) -> np.ndarray:
         out = frames.copy()
         out[:, 92:132, 52:118] = 0
         return out
+    if corruption in {"eye_occlusion_rand", "mouth_occlusion_rand", "noise_block"}:
+        rng = rng if rng is not None else np.random.default_rng()
+        if corruption == "eye_occlusion_rand":
+            return _apply_random_block(frames, rng, 80, 60, (80, 120), (24, 40))
+        if corruption == "mouth_occlusion_rand":
+            return _apply_random_block(frames, rng, 85, 112, (40, 70), (24, 40))
+        return _apply_random_block(
+            frames, rng, int(rng.integers(20, 141)), int(rng.integers(20, 141)),
+            (30, 70), (30, 70),
+        )
     raise ValueError(f"unknown corruption: {corruption!r}")
 
 
@@ -81,9 +142,10 @@ class CorruptedWindowDataset(Dataset):
 
     def __init__(self, table: pd.DataFrame, corruption: str,
                  normalize_images: bool = True, frames_per_window: int = 16,
-                 face_size: int = 160) -> None:
+                 face_size: int = 160, seed: int = 20261204) -> None:
         self.table = table.reset_index(drop=True)
         self.corruption = corruption
+        self.seed = int(seed)
         self.normalize_images = normalize_images
         self.frames_per_window = int(frames_per_window)
         self.face_size = int(face_size)
@@ -100,7 +162,8 @@ class CorruptedWindowDataset(Dataset):
         expected = (self.frames_per_window, self.face_size, self.face_size, 3)
         if frames.shape != expected:
             raise ValueError(f"{row['npz_path']}: expected {expected}, got {frames.shape}")
-        frames = corrupt_frames(frames, self.corruption)
+        rng = np.random.default_rng([self.seed, position])
+        frames = corrupt_frames(frames, self.corruption, rng)
         rgb = bgr_to_rgb(frames)
         inputs = (
             torch.from_numpy(np.ascontiguousarray(rgb))
@@ -145,6 +208,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--num-workers", type=int, default=min(4, os.cpu_count() or 1))
     parser.add_argument("--device", default="auto")
     parser.add_argument("--overwrite", action="store_true")
+    parser.add_argument("--seed", type=int, default=20261204,
+                        help="seed for randomized occluders; per-window rng = (seed, row)")
     parser.add_argument("--preview-dir", type=Path, default=None,
                         help="optional directory for a 4-frame QA strip per corruption")
     return parser.parse_args()
@@ -185,7 +250,8 @@ def main() -> int:
     dataset = CorruptedWindowDataset(selected, args.corruption,
                                      normalize_images=True,
                                      frames_per_window=frames_per_window,
-                                     face_size=face_size)
+                                     face_size=face_size,
+                                     seed=args.seed)
     loader = DataLoader(dataset, batch_size=args.batch_windows, shuffle=False,
                         num_workers=args.num_workers,
                         pin_memory=device.type == "cuda")
@@ -234,7 +300,11 @@ def main() -> int:
             "blur": "GaussianBlur 7x7 sigma 2.0 per frame",
             "eye_occlusion": "black band y 38:82, x 18:142",
             "mouth_occlusion": "black band y 92:132, x 52:118",
+            "eye_occlusion_rand": "randomized patch near eyes; jittered center/size/texture/alpha; 60-100% frames",
+            "mouth_occlusion_rand": "randomized patch near mouth; jittered center/size/texture/alpha; 60-100% frames",
+            "noise_block": "randomized patch anywhere in the 160x160 crop; control for any block",
         }[args.corruption],
+        "corruption_seed": int(args.seed),
         "num_windows": int(total),
         "frames_per_window": frames_per_window,
         "face_size": face_size,
@@ -261,7 +331,10 @@ def main() -> int:
             clean = np.asarray(data["frames"])
         strip = []
         for name in ("clean", args.corruption):
-            frames = clean if name == "clean" else corrupt_frames(clean, name)
+            frames = (
+                clean if name == "clean"
+                else corrupt_frames(clean, name, np.random.default_rng(args.seed))
+            )
             row = np.concatenate([frames[i] for i in (0, 5, 10, 15)], axis=1)
             cv2.putText(row, name, (4, 152), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
                         (0, 255, 0), 1, cv2.LINE_AA)

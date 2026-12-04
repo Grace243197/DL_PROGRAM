@@ -44,6 +44,25 @@ def test_mouth_occlusion_only_masks_the_mouth_band():
     assert np.array_equal(out[:, 132:], frames[:, 132:])
 
 
+def test_randomized_occlusions_are_seed_deterministic():
+    frames = _frames()
+    for corruption in ("eye_occlusion_rand", "mouth_occlusion_rand", "noise_block"):
+        first = corrupt_frames(frames, corruption, np.random.default_rng(7))
+        second = corrupt_frames(frames, corruption, np.random.default_rng(7))
+        third = corrupt_frames(frames, corruption, np.random.default_rng(8))
+        assert first.shape == frames.shape
+        assert first.dtype == np.uint8
+        assert np.array_equal(first, second)
+        assert not np.array_equal(first, third)
+
+
+def test_randomized_eye_occlusion_is_not_the_fixed_black_band():
+    frames = _frames()
+    out = corrupt_frames(frames, "eye_occlusion_rand", np.random.default_rng(0))
+    # The fixed band zeroes the whole region; the randomized patch should not.
+    assert not np.all(out[:, 38:82, 18:142] == 0)
+
+
 def test_prior_groups_partition_every_feature_exactly_once():
     features = ["detection_failure_rate", "ecr_sampled",
                 "blink_events_sampled", "yawn_events_sampled"]

@@ -1,0 +1,11 @@
+{
+  "cell": "frame",
+  "seed": 42,
+  "checkpoint": "experiments\\w14\\clean\\checkpoints\\20261203T090148962484Z_frame_seed42.pt",
+  "n": 3323,
+  "accuracy": 0.22539873608185373,
+  "mean_confidence": 0.8183286852356615,
+  "ece_10bin": 0.5929299491538077,
+  "brier": 1.2515143905376684,
+  "nll": 3.8368015896714662
+}

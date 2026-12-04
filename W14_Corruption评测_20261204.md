@@ -85,12 +85,22 @@ seed 42 单跑时，`gru_prior` 在 eye occlusion 下只掉 −0.017，而 `gru`
    clean 与 corruption 的 gate 统计逐位相同，当前架构无法表达“视觉退化 →
    更依赖先验”。
 
-## 6. 下一步
+## 6. 随机遮挡后续（2026-12-04 已补）
 
-1. 重做 occlusion：randomized 位置/纹理/大小；加随机噪声块对照。
-2. matched training：在每个 corruption cache 上重训 prior cells，看能否恢复；
-   注意 shortcut 也会被学得更牢。
-3. quality-conditioned gate：gate 输入加 visual quality；这是把 H2 变成
-   可检验机制的最小改动。
-4. 如果 W14 要保留当前结果，报告口径必须写“clean-trained + oracle priors +
-   fixed-box corruption”，并明确它测到的是分布偏移/shortcut，不是部署鲁棒性。
+randomized occlusion + noise_block 对照已完成，详见
+`W14_随机遮挡评测_20261204.md`。一句话：
+
+- randomized 后 fixed eye 的 0.160–0.190 回升到 0.217–0.264，fixed mouth
+  的“提升”从 0.310 回落到 0.269；**fixed-box 的极端结果是 shortcut**。
+- 但 randomized 下模型仍向 drowsy 塌缩，low-vigilant 被牺牲；
+  `noise_block` 与 mouth_rand 接近，说明“任何 patch”都有类似效果。
+- prior cells 的 rand eye Δ 方向不一致（+0.011 / +0.002 / −0.026 / −0.019），
+  仍不支持 H2。
+
+## 7. 下一步
+
+1. matched training：在 randomized occlusion cache 上重训 prior cells，
+   看能否恢复 low-vigilant，而不是只学会“预测 drowsy”。
+2. 更强 quality 信号 + matched training，再检验 quality-conditioned gate。
+3. 如果时间不够，最终报告口径：*randomized occlusion 下所有 cell 仍失败，
+   corruption 不是当前瓶颈；瓶颈是 subject-disjoint 迁移与冻结表征。*

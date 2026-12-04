@@ -25,19 +25,57 @@ class ModelOutput(NamedTuple):
 
 
 class FiLMModulation(nn.Module):
-    """Produce a sigmoid gate from the prior vector and modulate features."""
+    """Produce a sigmoid gate from the prior vector and modulate features.
 
-    def __init__(self, prior_dim: int, feature_dim: int, hidden_dim: int = 64) -> None:
+    ``quality_dim > 0`` appends a visual-quality vector to the gate input,
+    which is the minimal change needed to let the gate respond to visual
+    degradation instead of priors alone.
+    """
+
+    def __init__(
+        self,
+        prior_dim: int,
+        feature_dim: int,
+        hidden_dim: int = 64,
+        quality_dim: int = 0,
+    ) -> None:
         super().__init__()
+        self.quality_dim = int(quality_dim)
         self.mlp = nn.Sequential(
-            nn.Linear(prior_dim, hidden_dim),
+            nn.Linear(prior_dim + self.quality_dim, hidden_dim),
             nn.ReLU(inplace=True),
             nn.Linear(hidden_dim, feature_dim),
         )
 
-    def forward(self, features: torch.Tensor, priors: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        gate = torch.sigmoid(self.mlp(priors))
+    def forward(
+        self,
+        features: torch.Tensor,
+        priors: torch.Tensor,
+        quality: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        if self.quality_dim:
+            if quality is None or quality.shape[-1] != self.quality_dim:
+                raise ValueError(
+                    f"expected visual quality with {self.quality_dim} dims, "
+                    f"got {None if quality is None else tuple(quality.shape)}"
+                )
+            gate_input = torch.cat([priors, quality], dim=-1)
+        else:
+            gate_input = priors
+        gate = torch.sigmoid(self.mlp(gate_input))
         return gate * features, gate
+
+
+def visual_quality(
+    frame_features: torch.Tensor,
+    valid_mask: torch.Tensor,
+) -> torch.Tensor:
+    """Two corruption-sensitive visual descriptors: log feature norm and temporal std."""
+    _check_window_inputs(frame_features, valid_mask)
+    pooled = masked_mean(frame_features, valid_mask)
+    norm = torch.log1p(pooled.norm(dim=-1, keepdim=True))
+    temporal_std = frame_features.std(dim=1).mean(dim=-1, keepdim=True)
+    return torch.cat([norm, temporal_std], dim=-1)
 
 
 def _check_window_inputs(frame_features: torch.Tensor, valid_mask: torch.Tensor) -> None:
@@ -101,11 +139,14 @@ class FrameClassifier(nn.Module):
         self.use_prior = use_prior
         self.fusion = fusion
         self.film: FiLMModulation | None = None
-        if use_prior and fusion == "film":
-            self.film = FiLMModulation(prior_dim, feature_dim)
+        quality_dim = 2 if fusion == "film_quality" else 0
+        if use_prior and fusion in {"film", "film_quality"}:
+            self.film = FiLMModulation(
+                prior_dim, feature_dim, quality_dim=quality_dim
+            )
         if not use_prior:
             head_in = feature_dim
-        elif fusion == "film":
+        elif fusion in {"film", "film_quality"}:
             head_in = feature_dim * 2 + prior_dim
         elif fusion == "concat":
             head_in = feature_dim + prior_dim
@@ -126,9 +167,13 @@ class FrameClassifier(nn.Module):
         else:
             if priors is None:
                 raise ValueError("priors are required when use_prior=True")
-            if self.fusion == "film":
+            if self.fusion in {"film", "film_quality"}:
                 assert self.film is not None
-                modulated, gate = self.film(pooled, priors)
+                quality = (
+                    visual_quality(frame_features, valid_mask)
+                    if self.fusion == "film_quality" else None
+                )
+                modulated, gate = self.film(pooled, priors, quality)
                 representation = torch.cat([pooled, priors, modulated], dim=-1)
             else:
                 representation = torch.cat([pooled, priors], dim=-1)
@@ -160,11 +205,14 @@ class GRUClassifier(nn.Module):
             batch_first=True,
         )
         self.film: FiLMModulation | None = None
-        if use_prior and fusion == "film":
-            self.film = FiLMModulation(prior_dim, hidden_dim)
+        quality_dim = 2 if fusion == "film_quality" else 0
+        if use_prior and fusion in {"film", "film_quality"}:
+            self.film = FiLMModulation(
+                prior_dim, hidden_dim, quality_dim=quality_dim
+            )
         if not use_prior:
             head_in = hidden_dim
-        elif fusion == "film":
+        elif fusion in {"film", "film_quality"}:
             head_in = hidden_dim * 2 + prior_dim
         elif fusion == "concat":
             head_in = hidden_dim + prior_dim
@@ -188,9 +236,13 @@ class GRUClassifier(nn.Module):
         else:
             if priors is None:
                 raise ValueError("priors are required when use_prior=True")
-            if self.fusion == "film":
+            if self.fusion in {"film", "film_quality"}:
                 assert self.film is not None
-                modulated, gate = self.film(representation, priors)
+                quality = (
+                    visual_quality(frame_features, valid_mask)
+                    if self.fusion == "film_quality" else None
+                )
+                modulated, gate = self.film(representation, priors, quality)
                 fused = torch.cat([representation, priors, modulated], dim=-1)
             else:
                 fused = torch.cat([representation, priors], dim=-1)

@@ -1,0 +1,30 @@
+{
+  "checkpoint": "experiments\\w14\\clean\\checkpoints\\20261203T090148962484Z_frame_seed42.pt",
+  "cell": "frame",
+  "seed": 42,
+  "label": "mobilenet_v3_small_16x576",
+  "n_test_windows": 3323,
+  "n_correct": 749,
+  "n_errors": 2574,
+  "accuracy": 0.22539873608185373,
+  "errors_by_pair": {
+    "alert->low_vigilant": 570,
+    "low_vigilant->drowsy": 434,
+    "alert->drowsy": 422,
+    "drowsy->alert": 398,
+    "low_vigilant->alert": 377,
+    "drowsy->low_vigilant": 373
+  },
+  "errors_by_subject": {
+    "52": 359,
+    "09": 335,
+    "27": 330,
+    "51": 330,
+    "54": 271,
+    "39": 263,
+    "07": 239,
+    "10": 230,
+    "44": 217
+  },
+  "top_error_confidence_mean": 1.0
+}

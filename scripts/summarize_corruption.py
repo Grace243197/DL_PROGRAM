@@ -16,7 +16,6 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-CORRUPTIONS = ["clean", "low_light", "blur", "eye_occlusion", "mouth_occlusion"]
 
 
 def _mean_sd(values: pd.Series) -> str:
@@ -34,6 +33,7 @@ def _parse_args() -> argparse.Namespace:
                         default=ROOT / "experiments" / "w14" / "corruption_eval.csv")
     parser.add_argument("--output-dir", type=Path,
                         default=ROOT / "experiments" / "w14")
+    parser.add_argument("--prefix", default="corruption")
     return parser.parse_args()
 
 
@@ -53,8 +53,10 @@ def main() -> int:
     merged["delta_macro_f1"] = merged["window_macro_f1"] - merged["clean_macro_f1"]
 
     rows = []
+    conditions = [label for label in merged["label"].drop_duplicates()
+                  if label != "clean"]
     for cell, group in merged.groupby("cell", sort=False):
-        for label in CORRUPTIONS:
+        for label in conditions:
             subset = group.loc[group["label"] == label]
             if subset.empty:
                 continue
@@ -73,7 +75,7 @@ def main() -> int:
             })
     summary = pd.DataFrame(rows)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    csv_path = args.output_dir / "corruption_summary.csv"
+    csv_path = args.output_dir / f"{args.prefix}_summary.csv"
     summary.to_csv(csv_path, index=False)
 
     lines = [
@@ -87,7 +89,7 @@ def main() -> int:
                 f"| {cell} | {row['corruption']} | {row['window_macro_f1']} | "
                 f"{row['delta_macro_f1']} | {row['alert_recall']} |"
             )
-    md_path = args.output_dir / "corruption_summary.md"
+    md_path = args.output_dir / f"{args.prefix}_summary.md"
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     print(f"\ncsv: {csv_path}")

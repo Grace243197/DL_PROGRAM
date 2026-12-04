@@ -137,7 +137,9 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--early-stop-patience", type=int, default=None)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--device", default="auto")
-    parser.add_argument("--fusion", choices=["film", "concat"], default=None)
+    parser.add_argument(
+        "--fusion", choices=["film", "concat", "film_quality"], default=None
+    )
     parser.add_argument("--dropout", type=float, default=None)
     parser.add_argument("--hidden-dim", type=int, default=None)
     parser.add_argument(

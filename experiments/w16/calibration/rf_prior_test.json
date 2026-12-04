@@ -1,0 +1,11 @@
+{
+  "cell": "rf_prior",
+  "seed": null,
+  "checkpoint": "results\\rf_prior_full_20261107T132621Z.joblib",
+  "n": 3323,
+  "accuracy": 0.458922660246765,
+  "mean_confidence": 0.5513216559505982,
+  "ece_10bin": 0.09789466356348056,
+  "brier": 0.671582415813724,
+  "nll": 1.1214734339745898
+}

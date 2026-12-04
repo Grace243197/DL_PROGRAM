@@ -1,0 +1,11 @@
+{
+  "cell": "gru",
+  "seed": 42,
+  "checkpoint": "experiments\\w14\\clean\\checkpoints\\20261203T090712223149Z_gru_seed42.pt",
+  "n": 3323,
+  "accuracy": 0.29912729461330123,
+  "mean_confidence": 0.9156758834036438,
+  "ece_10bin": 0.6165485887903426,
+  "brier": 1.2809382003441026,
+  "nll": 4.7479167908407875
+}
