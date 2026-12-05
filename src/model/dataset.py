@@ -16,7 +16,7 @@ from __future__ import annotations
 import warnings
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple, Sequence
+from typing import Any, Mapping, NamedTuple, Sequence
 
 import numpy as np
 import pandas as pd
@@ -24,6 +24,7 @@ import torch
 from torch.utils.data import Dataset
 
 from ..data.common import ROOT, read_json
+from ..data.corruptions import CORRUPTIONS, corrupt_frames
 from ..data.image_ops import bgr_to_rgb
 
 
@@ -128,7 +129,12 @@ def _check_column_match(normalizer: PriorNormalizer, columns: Sequence[str]) -> 
 
 
 class WindowDataset(Dataset):
-    """Read frames from ``.npz`` files and return normalized RGB windows."""
+    """Read frames from ``.npz`` files and return normalized RGB windows.
+
+    ``corruption`` applies a deterministic W14 visual corruption after the
+    frames are loaded.  Priors come from the manifest and therefore stay clean
+    (the corruption is confined to the visual branch).
+    """
 
     def __init__(
         self,
@@ -139,7 +145,15 @@ class WindowDataset(Dataset):
         normalize_images: bool = True,
         frames_per_window: int = 16,
         face_size: int = 160,
+        corruption: str = "original",
+        corruption_params: Mapping[str, Any] | None = None,
     ) -> None:
+        if corruption not in CORRUPTIONS:
+            raise ValueError(
+                f"unknown corruption {corruption!r}; expected one of {CORRUPTIONS}"
+            )
+        self.corruption = corruption
+        self.corruption_params = dict(corruption_params) if corruption_params else None
         table = manifest
         if split is not None:
             if split_column not in table.columns:
@@ -167,6 +181,10 @@ class WindowDataset(Dataset):
         with np.load(path, allow_pickle=False) as data:
             frames = np.asarray(data["frames"])
             valid_mask = np.asarray(data["valid_mask"])
+        if self.corruption != "original":
+            frames = corrupt_frames(
+                frames, self.corruption, params=self.corruption_params
+            )
         expected_shape = (
             self.frames_per_window,
             self.face_size,
