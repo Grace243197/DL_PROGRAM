@@ -28,6 +28,24 @@ preprocessing:
   max_failure_rate_for_cleanup: 0.10
   ear_closed_threshold: 0.20
   mar_yawn_threshold: 0.60
+corruption:
+  # W14 robustness operators act on aligned 160x160 BGR crops after landmark
+  # extraction; the 34-d window priors stay clean.
+  low_light:
+    gamma: 2.0
+    clahe_clip: 2.0
+    clahe_grid: 8
+  motion_blur:
+    length: 15
+    angle: 0
+  eye_occlusion:
+    centers: [[0.356, 0.365], [0.645, 0.365]]
+    axes: [0.095, 0.055]
+    fill: [0, 0, 0]
+  mouth_occlusion:
+    center: [0.502, 0.653]
+    axes: [0.145, 0.090]
+    fill: [0, 0, 0]
 download:
   max_attempts: 12
   chunk_bytes: 1048576

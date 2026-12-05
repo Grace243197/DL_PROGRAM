@@ -24,6 +24,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from src.data.common import load_config, sha256_file, write_json_atomic
+from src.data.corruptions import CORRUPTIONS
 from src.model.backbone import MobileNetV3FeatureExtractor
 from src.model.dataset import (
     IMAGENET_MEAN,
@@ -83,6 +84,15 @@ def _parse_args() -> argparse.Namespace:
         "--num-workers", type=int, default=min(4, os.cpu_count() or 1)
     )
     parser.add_argument("--device", default="auto", help="auto, cpu, cuda, or cuda:0")
+    parser.add_argument(
+        "--corruption",
+        choices=CORRUPTIONS,
+        default="original",
+        help=(
+            "W14 visual corruption applied to the aligned 160x160 crops; "
+            "the 34-d priors stay clean"
+        ),
+    )
     parser.add_argument("--overwrite", action="store_true")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--pretrained", dest="pretrained", action="store_true")
@@ -100,6 +110,12 @@ def main() -> int:
         raise SystemExit("no windows selected")
 
     output_dir = Path(args.output_dir)
+    default_output_dir = ROOT / "features" / "mobilenet_v3_small_16x576"
+    if args.corruption != "original" and output_dir == default_output_dir:
+        output_dir = output_dir.with_name(
+            f"{output_dir.name}_{args.corruption}"
+        )
+        print(f"corruption {args.corruption!r}: writing cache to {output_dir}")
     existing = [output_dir / name for name in CACHE_FILES if (output_dir / name).exists()]
     if existing and not args.overwrite:
         raise SystemExit(
@@ -124,11 +140,14 @@ def main() -> int:
             f"manifest has {len(columns)} prior columns, config expects {expected_priors}"
         )
 
+    corruption_params = config.get("corruption", {}).get(args.corruption)
     dataset = WindowDataset(
         selected,
         normalize_images=True,
         frames_per_window=frames_per_window,
         face_size=face_size,
+        corruption=args.corruption,
+        corruption_params=corruption_params,
     )
     loader = DataLoader(
         dataset,
@@ -189,6 +208,9 @@ def main() -> int:
         "backbone": config["model"]["backbone"],
         "pretrained": bool(pretrained),
         "freeze_backbone": True,
+        "corruption": args.corruption,
+        "corruption_params": corruption_params or {},
+        "priors_source": "clean manifest (visual corruption only)",
         "prior_columns": list(columns),
         "image_normalization": {
             "mean": IMAGENET_MEAN.flatten().tolist(),
