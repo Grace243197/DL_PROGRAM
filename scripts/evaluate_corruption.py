@@ -28,6 +28,7 @@ from torch.utils.data import DataLoader
 
 from src.model.dataset import CachedFeatureDataset, PriorNormalizer
 from src.model.factory import build_model
+from src.model.metrics import DEFAULT_CLASS_NAMES
 from src.model.train import _evaluate_detailed
 
 
@@ -87,7 +88,7 @@ def _evaluate_one(
     cache_dir: Path,
     args: argparse.Namespace,
     device: torch.device,
-) -> dict:
+) -> tuple[dict, list[list[int]]]:
     temporal = bool(checkpoint["temporal"])
     use_prior = bool(checkpoint["use_prior"])
     model = build_model(
@@ -125,6 +126,9 @@ def _evaluate_one(
     recall = window.get("per_class_recall", {})
     mean_prob = video.get("mean_prob", {})
     majority = video.get("majority", {})
+    confusion = window.get("confusion_matrix", [[0, 0, 0]] * 3)
+    matrix = np.asarray(confusion, dtype=np.float64)
+    predicted = matrix.sum(axis=0) / max(float(matrix.sum()), 1.0)
     return {
         "macro_f1": float(window.get("macro_f1", float("nan"))),
         "accuracy": float(window.get("accuracy", float("nan"))),
@@ -132,12 +136,15 @@ def _evaluate_one(
         "recall_alert": float(recall.get("alert", float("nan"))),
         "recall_low_vigilant": float(recall.get("low_vigilant", float("nan"))),
         "recall_drowsy": float(recall.get("drowsy", float("nan"))),
+        "pred_alert": float(predicted[0]),
+        "pred_low_vigilant": float(predicted[1]),
+        "pred_drowsy": float(predicted[2]),
         "video_mean_prob": float(mean_prob.get("macro_f1", float("nan"))),
         "video_majority": float(majority.get("macro_f1", float("nan"))),
         "ci_low": float(window_ci.get("low", float("nan"))),
         "ci_high": float(window_ci.get("high", float("nan"))),
         "n_windows": int(len(dataset)),
-    }
+    }, confusion
 
 
 def _summarize(frame: pd.DataFrame) -> pd.DataFrame:
@@ -188,13 +195,14 @@ def main() -> int:
         raise SystemExit(f"no checkpoints found in {args.checkpoint_dir}")
 
     rows = []
+    confusion_rows = []
     for checkpoint_path in checkpoints:
         checkpoint = _load_checkpoint(checkpoint_path)
         for condition in args.conditions:
             cache_dir = _cache_dir(args.clean_cache, condition)
             if not (cache_dir / "meta.json").exists():
                 raise SystemExit(f"missing cache: {cache_dir}")
-            metrics = _evaluate_one(checkpoint, cache_dir, args, device)
+            metrics, confusion = _evaluate_one(checkpoint, cache_dir, args, device)
             rows.append(
                 {
                     "checkpoint": checkpoint_path.name,
@@ -206,6 +214,19 @@ def main() -> int:
                     **metrics,
                 }
             )
+            for true_index, true_name in enumerate(DEFAULT_CLASS_NAMES):
+                for pred_index, pred_name in enumerate(DEFAULT_CLASS_NAMES):
+                    confusion_rows.append(
+                        {
+                            "checkpoint": checkpoint_path.name,
+                            "cell": checkpoint["cell"],
+                            "seed": int(checkpoint["seed"]),
+                            "condition": condition,
+                            "true_class": true_name,
+                            "pred_class": pred_name,
+                            "count": int(confusion[true_index][pred_index]),
+                        }
+                    )
             print(
                 f"{checkpoint['cell']:<14} seed {checkpoint['seed']} "
                 f"{condition:<15} macro-F1 {metrics['macro_f1']:.4f}"
@@ -217,9 +238,12 @@ def main() -> int:
     summary = _summarize(frame)
     summary_path = args.output.with_name(args.output.stem + "_summary.csv")
     summary.to_csv(summary_path, index=False)
+    confusion_path = args.output.with_name(args.output.stem + "_confusion.csv")
+    pd.DataFrame(confusion_rows).to_csv(confusion_path, index=False)
 
     print(f"\nwindows: {args.output}")
     print(f"summary: {summary_path}")
+    print(f"confusion: {confusion_path}")
     print(
         summary.pivot(index="cell", columns="condition", values="delta_mean")
         .reindex(columns=list(args.conditions))
