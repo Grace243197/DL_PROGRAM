@@ -219,7 +219,10 @@ def main() -> int:
     args = _parse_args()
     config = load_config()
     manifest = load_manifest(args.manifest)
-    selected = _select_windows(manifest, args.limit).copy().reset_index(drop=True)
+    selected = _select_windows(manifest, args.limit)
+    # Keep the original manifest row numbers before resetting for the cache.
+    manifest_rows = selected.index.to_numpy(dtype=np.int64)
+    selected = selected.copy().reset_index(drop=True)
     if selected.empty:
         raise SystemExit("no windows selected")
 
@@ -289,7 +292,7 @@ def main() -> int:
     np.save(output_dir / "priors.npy", priors)
     index = selected.copy()
     index.insert(0, "cache_row", np.arange(len(index), dtype=np.int64))
-    index.insert(1, "manifest_row", selected.index.to_numpy(dtype=np.int64))
+    index.insert(1, "manifest_row", manifest_rows)
     index.to_csv(output_dir / "index.csv", index=False)
     meta = {
         "created_at": datetime.now(timezone.utc).isoformat(),

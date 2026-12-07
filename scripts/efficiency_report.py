@@ -43,6 +43,14 @@ def _count(model: torch.nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
+def _portable(path: Path) -> str:
+    """Prefer a repo-relative path so the CSV does not leak absolute paths."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint-dir", type=Path,
@@ -97,7 +105,7 @@ def main() -> int:
         rows.append({
             "cell": cell,
             "seed": seed,
-            "checkpoint": str(path),
+            "checkpoint": _portable(path),
             "device": str(device),
             "backbone_params": int(backbone_params),
             "head_params": int(head_params),
@@ -111,6 +119,8 @@ def main() -> int:
               f"backbone={backbone_ms:.2f}ms head={head_ms:.2f}ms "
               f"e2e={e2e_ms:.2f}ms {1000.0/e2e_ms:.1f} win/s")
 
+    if not rows:
+        raise SystemExit(f"no *_seed{seed}.pt checkpoints in {args.checkpoint_dir}")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     output = {
         "created_at": datetime.now(timezone.utc).isoformat(),

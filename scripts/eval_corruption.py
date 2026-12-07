@@ -125,6 +125,12 @@ def main() -> int:
     args.summary.parent.mkdir(parents=True, exist_ok=True)
     frame = pd.read_csv(args.summary) if args.summary.exists() else pd.DataFrame()
     frame = pd.concat([frame, pd.DataFrame([row])], ignore_index=True)
+    # Re-running the same (checkpoint, label, split) must replace the old row,
+    # not append a duplicate that would silently reweight the summary means.
+    key = [column for column in ("checkpoint", "cell", "seed", "label", "split")
+           if column in frame.columns]
+    if key:
+        frame = frame.drop_duplicates(subset=key, keep="last")
     frame.to_csv(args.summary, index=False)
 
     print(f"{cell} seed={checkpoint.get('seed')} {label:18s} "
