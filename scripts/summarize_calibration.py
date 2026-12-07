@@ -41,7 +41,8 @@ def main() -> int:
     for cell, group in frame.groupby("cell", sort=False):
         out_rows.append({
             "cell": cell,
-            "n_seeds": int(group["seed"].nunique()),
+            # RF has no seed column; report one fitted model instead of 0.
+            "n_seeds": int(group["seed"].nunique()) if group["seed"].notna().any() else 1,
             "accuracy_mean": group["accuracy"].mean(),
             "accuracy_sd": group["accuracy"].std(ddof=1) if len(group) > 1 else 0.0,
             "confidence_mean": group["mean_confidence"].mean(),
