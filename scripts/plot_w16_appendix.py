@@ -93,6 +93,31 @@ def efficiency_figure() -> None:
     _save(fig, "FigureW16_2_efficiency")
 
 
+def occlusion_figure() -> None:
+    path = ROOT / "experiments" / "w16" / "occlusion" / "occlusion_sensitivity.csv"
+    frame = pd.read_csv(path)
+    frame["kind"] = frame["mask"].map(
+        lambda name: name if name in {"eye", "mouth"} else "random")
+    per_window = (frame.groupby(["npz", "kind"])["delta"].mean()
+                  .reset_index())
+    per_window.to_csv(SRC_DIR / "FigureW16_4_occlusion.csv", index=False)
+    stats = per_window.groupby("kind")["delta"].agg(["mean", "std", "count"])
+    order = ["eye", "mouth", "random"]
+    fig, ax = plt.subplots(figsize=(3.6, 2.4))
+    ax.bar(order, [stats.loc[k, "mean"] for k in order],
+           yerr=[stats.loc[k, "std"] for k in order], capsize=3,
+           color=[RED, ORANGE, GREY])
+    for index, kind in enumerate(order):
+        values = per_window.loc[per_window["kind"] == kind, "delta"]
+        ax.scatter(np.full(len(values), index), values, color="black", s=8, zorder=3)
+    ax.axhline(0, color="black", linewidth=0.6)
+    ax.set_ylabel("Δ predicted-class probability")
+    ax.set_title("Occlusion sensitivity: eye/mouth vs random")
+    ax.grid(axis="y", color="#DDDDDD", linewidth=0.5)
+    ax.set_axisbelow(True)
+    _save(fig, "FigureW16_4_occlusion")
+
+
 def gradcam_figure() -> None:
     paths = [
         ROOT / "reports" / "gradcam" / "07_07_0_c6c24e267436_w000000.png",
@@ -116,6 +141,7 @@ def main() -> int:
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     temperature_figure()
     efficiency_figure()
+    occlusion_figure()
     gradcam_figure()
     print(f"figures: {FIG_DIR}")
     print(f"source data: {SRC_DIR}")
