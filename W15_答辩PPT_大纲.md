@@ -86,6 +86,8 @@
 - randomized occluder 仍非自然遮挡
 - 未做 NTHU-DDD/Grad-CAM（如砍掉）
 - 下一步：外部验证、微调 backbone、quality-conditioned gate + matched training
+- Demo：`demo/realtime_demo.py` 录屏；单窗口兜底
+- Grad-CAM：`reports/gradcam/` 选 1 张做 backup（CAM 不聚焦眼/口）
 - Speaker note：主动说局限，比被问出来好。
 
 ## Slide 14 — Conclusion
@@ -104,6 +106,8 @@
 4. **corruption 为什么有正增益？** 去捷径 + 决策边界移动；不是鲁棒性。
 5. **为什么只有 3 seeds / 9 test subjects？** 算力/数据限制；给了 seed 点和
    subject bootstrap CI。
+5b. **温度缩放后 CNN 能校准吗？** 能：T 16–25，ECE 0.58–0.66→0.14–0.17；
+   但 accuracy 不变，RF 仍更好。
 6. **能不能部署？** 不能；这是研究原型，不是医疗/驾驶安全产品。
 
 ---
