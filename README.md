@@ -22,7 +22,7 @@ diagnosis are the contribution.
 | W13 midterm | Report, LaTeX/PDF, Figures 1–3, dashboard | `main`, `latex/`, `figures/`, `reports/` |
 | W14 corruption | Deterministic 5-condition corruption, gate probe, prior ablation, matched augmentation | branch `w14-corruption` (PR #8, canonical) |
 | W15 analyses | Prior-group ablation, FiLM vs concat, RF/CNN error analysis, calibration, quality gate | branch `w14-eval`, `W15_*` |
-| W16 | Efficiency, temperature scaling, Grad-CAM, external-validation protocol | `W16_*`, `scripts/`, `reports/gradcam/` |
+| W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, external-validation protocol | `W16_*`, `scripts/`, `reports/gradcam/` |
 | W17 demo | Single-window CLI + realtime webcam/video demo | `demo/` |
 | Final report / slides | Skeleton and slide outline (writing paused) | `W15_最终报告_骨架.md`, `W15_答辩PPT_大纲.md` |
 
