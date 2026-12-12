@@ -15,6 +15,16 @@ performance on unseen identities.
 
 ---
 
+## W16 evaluation · 12 December 2026
+
+[Report](reports/w16/W16_report.pdf) · [Reproduction guide](reports/w16/README.md) · [External data checklist](reports/w16/NTHU.md)
+
+The official checkpoints were timed on a laptop GPU and CPU. The Grad-CAM
+audit covers 27 distinct windows and three seeds. The window controls use
+UTA-RLDD. A separate [frame probe](W16_外部验证_20261212.md) uses 17,826
+NTHU-DDD images from four people. It does not evaluate a UTA-trained classifier
+on NTHU videos.
+
 ## W15 analysis · 12 December 2026
 
 [Results and reproduction guide](reports/w15/README.md) · [Seven-page report](reports/w15/W15_report.pdf) · [Offline error explorer](reports/w15/W15_cases.html) · [Speaker notes](reports/w15/defense_notes.md)
@@ -92,7 +102,7 @@ Full commands, frozen hashes and caveats: `W15_复现说明.md`.
 - W15 analyses use locally retrained checkpoints; their clean baseline differs
   from the official W13 numbers by about 0.007–0.018, so only within-analysis
   comparisons are read.
-- NTHU-DDD external validation uses a Kaggle frame-level mirror, not the
-  official video release; it is a binary probe of the frozen representation.
-  The official video protocol remains frozen in `W16_外部验证协议_20261207.md`.
-- The LaTeX report needs xelatex/Overleaf; this machine has no TeX.
+- A four-person NTHU-DDD frame probe refits its classifier within NTHU.
+  The separate official video protocol still needs authorized videos and labels.
+- The final report builds with XeLaTeX. The offline W16 report is the original
+  local experiment note and predates integration of the frame probe.

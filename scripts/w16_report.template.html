@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W16 · 疲劳识别实验复核</title>
+<style>
+@page{size:A4;margin:0}*{box-sizing:border-box}body{margin:0;color:#17344c;background:#e8edee;font:14px/1.62 "Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+article{margin:22px auto;background:white;max-width:210mm;min-height:297mm;padding:13mm 15mm 11mm;position:relative;display:flex;flex-direction:column;break-after:page}
+article:last-child{break-after:auto}header,footer{display:flex;justify-content:space-between;align-items:baseline;gap:15px;font-size:12px;letter-spacing:.4px}
+header{color:#116a65;border-bottom:2px solid #116a65;font-weight:bold;padding-bottom:7px}footer{border-top:1px solid #bfcccd;padding-top:9px;color:#50657a;margin-top:auto}
+h1{font-size:27px;line-height:1.4;margin:19px 0 7px;letter-spacing:.3px}h2{font-size:17px;color:#076e66;margin:12px 0 3px}
+p{margin:3px 0 7px}strong{color:#086760}figure{margin:10px 0 5px;text-align:center}img{max-width:100%;max-height:230px}figcaption,.note{font-size:12px;color:#526779;text-align:left;line-height:1.62}
+.note{margin:5px 0 12px}aside{margin:9px 0 11px;border-left:3px solid #bd602c;background:#fbf4ed;padding:9px 14px;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:6px 0 7px;text-align:right;font-size:12px}th{color:#456073;background:#edf3f3}
+td,th{padding:6px 5px;border-bottom:1px solid #dbe4e5}td:first-child,th:first-child,.binary td:nth-child(2),.binary th:nth-child(2){text-align:left}
+.binary tr:nth-child(2n) td{border-bottom:1px solid #aebdc4}
+.binary td:nth-child(4),table:not(.binary) td:nth-child(3){font-weight:600}
+.cam img{height:222px}.mask img{height:161px}
+@media screen and (max-width:740px){article{margin:0 auto 16px;padding:24px 15px;min-height:auto}h1{font-size:22px}table{font-size:11px}td,th{padding:5px 2px}figure img,.mask img,.cam img{height:auto}footer{margin-top:22px}header,footer{font-size:10px}}
+@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}article{margin:0;width:210mm;height:297mm;min-height:0}}
+</style></head><body>
+<article><header><span>SET4750G　/　轻量级视频疲劳识别</span><span>W16　·　2026 年 12 月 12 日</span></header>
+<h1>低警觉归到哪一类，会改变二分类结果</h1>
+<p>在 UTA-RLDD 的 9 位未见受试者上，低警觉并入清醒时，随机森林的 Macro-F1 为 <strong>0.604</strong>。并入困倦时降到 <strong>0.557</strong>。三种标签处理下，使用 34 维人脸先验的随机森林得分均高于冻结视觉特征上的线性探针。</p>
+<aside><b>外部验证仍待数据。</b> 尚无获授权的 NTHU-DDD 视频和逐帧困倦标注。下表只回答 UTA 内部的标签敏感性问题，不能用来估计跨数据集表现。</aside>
+<h2>同一受试者划分下的两种探针</h2>
+<table class="binary"><thead><tr><th>标签处理</th><th>模型</th><th>测试窗口</th><th>Macro-F1</th><th>AUC</th><th>平衡准确率</th><th>困倦召回</th></tr></thead><tbody>{{binary_rows}}</tbody></table>
+<p class="note">困倦为正类。低警觉并入困倦后，正类包括两种状态，召回率的分母也随之改变。最后两行仅比较清醒和困倦两端，测试集减少 1,112 个窗口。</p>
+<figure><img src="{{binary_plot}}" alt="二分类探针 Macro-F1 及按受试者重采样的置信区间"><figcaption>圆点为测试集 Macro-F1。按受试者有放回抽样 1,000 次，每次带入该受试者的全部窗口。横线为第 2.5 与 97.5 百分位。区间较宽，需谨慎解释两个点估计之间的差距。</figcaption></figure>
+<h2>怎样保证比较公平</h2>
+<p>保留原来的 42 / 9 / 9 人训练、验证、测试划分。按 W16 协议排除人脸检测失败率超过 10% 的窗口，训练集剔除 40 个，验证集剔除 22 个，测试集未剔除窗口。该步骤只影响本次探针，三分类主表保持不变。</p>
+<p>视觉探针对有效帧的 576 维特征取均值，再做标准化和逻辑回归。随机森林使用 300 棵树，报告 42、43、44 三个种子的指标均值。所有变换仅在训练集拟合，分类阈值固定为 0.5。</p>
+<footer><span>毛禹童　/　蔡依琦</span><span>01　标签与泛化</span></footer></article>
+
+<article><header><span>SET4750G　/　轻量级视频疲劳识别</span><span>W16　·　推理效率</span></header>
+<h1>GRU 加先验的单窗口计算耗时为 5.73 毫秒</h1>
+<p>在 RTX 4060 Laptop 上，从读取裁剪窗口到输出预测，平均耗时 <strong>18.19 毫秒</strong>，第 95 百分位为 <strong>22.92 毫秒</strong>。回放计入图像转换、先验汇总、设备传输和结果回传。</p>
+<h2>四个模型在同一台电脑上的耗时</h2>
+<table><thead><tr><th>模型</th><th>总参数</th><th>GPU 计算</th><th>CPU 计算</th><th>GPU 回放</th><th>回放 P95</th><th>回放窗口/秒</th></tr></thead><tbody>{{timing_rows}}</tbody></table>
+<p class="note">延迟单位为毫秒 / 窗口。总参数包含 927,008 个冻结参数。回放列均为 GPU 从 .npz 文件读取后推理的结果。</p>
+<figure><img src="{{timing_plot}}" alt="四个模型在 CPU 和 GPU 上的模型计算及窗口回放耗时"><figcaption>青色为模型前向计算，蓝色为窗口回放。条形长度代表均值，橙点代表第 95 百分位。两图横轴相同。</figcaption></figure>
+<h2>预处理另测，不能直接与回放相加</h2>
+<p>对已裁剪的 27 个窗口重新运行 MediaPipe 检测、裁剪和先验统计，平均耗时 <strong>94.73 毫秒</strong>，P95 为 97.45 毫秒。432 帧均检测成功。原始摄像头画面的检测难度可能不同。</p>
+<aside>5 秒窗口含 16 个采样帧。“每秒处理 55 个保存窗口”描述的是离线吞吐量。摄像头的采集时长、原视频解码、显示刷新和首次等待均未计入，现场延迟仍需另测。</aside>
+<h2>计时方法</h2>
+<p>种子 42，FP32，批量为 1。Ryzen 7 8845H 使用 4 个计算线程。每段测试视频取首个合格窗口，预热 10 次后将 27 个窗口循环 3 轮。每组共 81 次记录，GPU 逐次同步。</p>
+<footer><span>毛禹童　/　蔡依琦</span><span>02　效率与计时范围</span></footer></article>
+
+<article><header><span>SET4750G　/　轻量级视频疲劳识别</span><span>W16　·　模型诊断</span></header>
+<h1>眼部与嘴部遮挡的影响因人而异</h1>
+<p>使用正式 GRU 加先验模型，在 9 位受试者的 27 段视频中各取首个合格窗口。每个窗口用三个随机种子训练出的模型分别解释，得到 81 组热图。<strong>这些结果只覆盖 27 个不同的窗口。</strong></p>
+<figure class="cam"><img src="{{cam_plot}}" alt="分真实状态和时间段汇总的 5 乘 5 Grad-CAM"><figcaption>按真实类别分行，每列汇总连续 4 帧。对预测类别的分类得分求梯度，按窗口最大响应归一化后跨人、跨种子平均。浅色代表较强响应。最后一层只有 5 × 5 个位置，无法据此精确定位眼睑或嘴唇。</figcaption></figure>
+<h2>比较固定遮挡与同面积的随机遮挡</h2>
+<p>眼部遮挡使用两枚椭圆，嘴部使用一枚。每种遮挡生成五个平移对照，保持形状、像素数和帧间位置不变，避开目标区域且不截断。固定干净输入的先验与预测类别，测量该类别的概率下降幅度。</p>
+<figure class="mask"><img src="{{mask_plot}}" alt="九位受试者的眼部及嘴部遮挡额外概率降幅"><figcaption>每个点代表一位受试者的三个窗口和三个种子的均值。纵轴为目标遮挡的概率降幅减去随机遮挡的平均降幅。正值说明遮挡目标区域造成的下降更大。</figcaption></figure>
+<p>眼部的平均额外降幅为 <strong>+3.19 个百分点</strong>，9 人中有 4 人为正。嘴部的平均额外降幅为 <strong>−7.43 个百分点</strong>，9 人中有 2 人为正。方向没有跨受试者保持一致。</p>
+<aside>早期 6 个窗口的记录采用“原始概率减遮挡后概率”。其中眼部 −0.166、嘴部 −0.177 表示目标概率平均上升。早期随机遮挡与目标遮挡的面积不同，且只取自一位受试者，不能与本页的配对差合并。</aside>
+<footer><span>毛禹童　/　蔡依琦</span><span>03　Grad-CAM 与遮挡对照</span></footer></article>
+</body></html>

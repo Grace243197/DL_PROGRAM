@@ -1,0 +1,16 @@
+{
+  "device": "cpu",
+  "target": "predicted logit",
+  "42": {
+    "checkpoint": "20261122T152720135166Z_gru_prior_seed42.pt",
+    "sha256": "68749df3dbb2ec06ec3426cf159f094d6f71436bea8970d26b15e50db8d43648"
+  },
+  "43": {
+    "checkpoint": "20261122T152837108536Z_gru_prior_seed43.pt",
+    "sha256": "6c541f9a3af04a06235d24f6a2da49c89c8ea8b47259d6c215a22f396f8c3b23"
+  },
+  "44": {
+    "checkpoint": "20261122T152955297195Z_gru_prior_seed44.pt",
+    "sha256": "50bd402493f2a92511e5b09c16f4464d234b281c5cf1ba82234f9376e7db9a05"
+  }
+}
