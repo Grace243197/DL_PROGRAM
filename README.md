@@ -31,9 +31,9 @@ mouth geometry produced the largest losses in each RF run.
 | W13 midterm | Report, LaTeX/PDF, Figures 1–3, dashboard | `main`, `latex/`, `figures/`, `reports/` |
 | W14 corruption | Deterministic 5-condition corruption, gate probe, prior ablation, matched augmentation | branch `w14-corruption` (PR #8, canonical) |
 | W15 analyses | Prior-group ablation, FiLM vs concat, RF/CNN error analysis, calibration, quality gate | [W15 evidence](reports/w15/README.md) |
-| W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, external-validation protocol | `W16_*`, `scripts/`, `reports/gradcam/` |
-| W17 demo | Single-window CLI + realtime webcam/video demo | `demo/` |
-| Final report / slides | W15 report and defense notes, final submission pending | `W15_最终报告_骨架.md`, `W15_答辩PPT_大纲.md` |
+| W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, NTHU-DDD frame-level external probe | `W16_*`, `scripts/`, `reports/gradcam/`, `experiments/w16/external/` |
+| W17 demo | Single-window CLI + realtime webcam/video demo + recorded fallback clip | `demo/`, `reports/defense/` |
+| Final report / slides | Full LaTeX draft + 14-slide editable deck | `latex/W18_final_report.tex`, `reports/defense/SET4750G_final_defense.pptx` |
 
 Canonical numbers and "do not mix" rules:
 `W15_结果口径与交接_20261207.md`.
@@ -67,7 +67,7 @@ python -m venv .venv
 .venv\Scripts\pip install -r requirements-model-cu128.txt
 
 # Tests
-.venv\Scripts\python -m pytest -q
+.venv\Scripts\python -m pytest -q          # 64 passed on w15-integration
 
 # Rebuild features / train / evaluate
 python scripts/extract_features.py --output-dir features/mobilenet_v3_small_16x576
@@ -92,6 +92,7 @@ Full commands, frozen hashes and caveats: `W15_复现说明.md`.
 - W15 analyses use locally retrained checkpoints; their clean baseline differs
   from the official W13 numbers by about 0.007–0.018, so only within-analysis
   comparisons are read.
-- NTHU-DDD external validation is blocked by data access; protocol is frozen
-  in `W16_外部验证协议_20261207.md`.
+- NTHU-DDD external validation uses a Kaggle frame-level mirror, not the
+  official video release; it is a binary probe of the frozen representation.
+  The official video protocol remains frozen in `W16_外部验证协议_20261207.md`.
 - The LaTeX report needs xelatex/Overleaf; this machine has no TeX.

@@ -1,0 +1,38 @@
+[
+  {
+    "subject": "07",
+    "label": 0,
+    "class": "alert",
+    "npz": "data/windows/test/07/0/07_0_c6c24e267436/w000000.npz"
+  },
+  {
+    "subject": "07",
+    "label": 0,
+    "class": "alert",
+    "npz": "data/windows/test/07/0/07_0_c6c24e267436/w000001.npz"
+  },
+  {
+    "subject": "07",
+    "label": 5,
+    "class": "low_vigilant",
+    "npz": "data/windows/test/07/5/07_5_83e9f513d91d/w000000.npz"
+  },
+  {
+    "subject": "07",
+    "label": 5,
+    "class": "low_vigilant",
+    "npz": "data/windows/test/07/5/07_5_83e9f513d91d/w000001.npz"
+  },
+  {
+    "subject": "07",
+    "label": 10,
+    "class": "drowsy",
+    "npz": "data/windows/test/07/10/07_10_bfa97d028469/w000000.npz"
+  },
+  {
+    "subject": "07",
+    "label": 10,
+    "class": "drowsy",
+    "npz": "data/windows/test/07/10/07_10_bfa97d028469/w000001.npz"
+  }
+]

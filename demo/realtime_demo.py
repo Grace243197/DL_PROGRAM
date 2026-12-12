@@ -103,10 +103,8 @@ def _predict(crops, priors, valid, settings, model, backbone, normalizer,
 
 def _draw(frame, probabilities, summary, collected, target):
     display = frame.copy()
-    if collected < target:
-        cv2.putText(display, f"collecting {collected}/{target}", (10, 30),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
-    else:
+    has_prediction = float(np.max(probabilities)) > 0
+    if has_prediction:
         for index, (name, probability) in enumerate(zip(CLASS_NAMES, probabilities)):
             cv2.putText(display, f"{name}: {probability:.2f}", (10, 30 + 28 * index),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.7,
@@ -114,6 +112,9 @@ def _draw(frame, probabilities, summary, collected, target):
                         2)
         cv2.putText(display, f"EAR {summary['ear_mean']:.2f}  MAR {summary['mar_mean']:.2f}",
                     (10, 120), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 0), 1)
+    if collected < target:
+        cv2.putText(display, f"collecting {collected}/{target}", (10, display.shape[0] - 34),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 1)
     cv2.putText(display, "research prototype - not for safety use", (10, display.shape[0] - 12),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.45, (0, 0, 255), 1)
     return display
