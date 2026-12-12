@@ -1,0 +1,37 @@
+{
+  "torch": "2.14.1+cu126",
+  "opencv": "4.11.0",
+  "python": "3.10.22",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "torch_threads": 4,
+  "precision": "FP32",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "window_seconds": 5,
+  "sampled_frames": 16,
+  "checkpoints": {
+    "frame": {
+      "checkpoint": "20261122T151707219552Z_frame_seed42.pt",
+      "sha256": "5d9f7fea2dea8de29db51931bc67cc0df2bb3324c9a80c9d62c03987cbb207e5"
+    },
+    "frame_prior": {
+      "checkpoint": "20261122T152013321486Z_frame_prior_seed42.pt",
+      "sha256": "281be009067154213cebdd0c085541ce45bc187f2d9ee060260f38a921aefc5b"
+    },
+    "gru": {
+      "checkpoint": "20261122T152311334626Z_gru_seed42.pt",
+      "sha256": "45fe9c5c2f6fa0e715edb9c629347043bf4058b96567d154222e19d532dd5061"
+    },
+    "gru_prior": {
+      "checkpoint": "20261122T152720135166Z_gru_prior_seed42.pt",
+      "sha256": "68749df3dbb2ec06ec3426cf159f094d6f71436bea8970d26b15e50db8d43648"
+    }
+  },
+  "warmup": 10,
+  "batch_windows": 1,
+  "repeats_per_video": 3,
+  "devices": [
+    "cuda",
+    "cpu"
+  ],
+  "note": "No camera, codec, stream buffering or raw-video decoding. Inputs are saved crops."
+}

@@ -41,7 +41,7 @@ def _style() -> None:
 def _save(fig: plt.Figure, name: str) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / f"{name}.png", dpi=300)
-    fig.savefig(FIG_DIR / f"{name}.pdf")
+    fig.savefig(FIG_DIR / f"{name}.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
@@ -100,7 +100,7 @@ def occlusion_figure() -> None:
         lambda name: name if name in {"eye", "mouth"} else "random")
     per_window = (frame.groupby(["npz", "kind"])["delta"].mean()
                   .reset_index())
-    per_window.to_csv(SRC_DIR / "FigureW16_4_occlusion.csv", index=False)
+    per_window.to_csv(SRC_DIR / "FigureW16_4_occlusion.csv", index=False, lineterminator="\n")
     stats = per_window.groupby("kind")["delta"].agg(["mean", "std", "count"])
     order = ["eye", "mouth", "random"]
     fig, ax = plt.subplots(figsize=(3.6, 2.4))
@@ -111,8 +111,8 @@ def occlusion_figure() -> None:
         values = per_window.loc[per_window["kind"] == kind, "delta"]
         ax.scatter(np.full(len(values), index), values, color="black", s=8, zorder=3)
     ax.axhline(0, color="black", linewidth=0.6)
-    ax.set_ylabel("Δ predicted-class probability")
-    ax.set_title("Occlusion sensitivity: eye/mouth vs random")
+    ax.set_ylabel("Original − masked probability")
+    ax.set_title("Subject 07 · six windows")
     ax.grid(axis="y", color="#DDDDDD", linewidth=0.5)
     ax.set_axisbelow(True)
     _save(fig, "FigureW16_4_occlusion")
@@ -132,7 +132,7 @@ def gradcam_figure() -> None:
         ax.imshow(mpimg.imread(path))
         ax.set_title(title, fontsize=8)
         ax.axis("off")
-    fig.suptitle("Grad-CAM: heatmaps do not focus on eyes/mouth", y=1.02)
+    fig.suptitle("Grad-CAM examples from the early GRU-prior run", y=1.02)
     _save(fig, "FigureW16_3_gradcam")
 
 

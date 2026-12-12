@@ -1,9 +1,9 @@
 """Occlusion sensitivity for a trained checkpoint (W16).
 
 For each test window, mask the eye region, the mouth region, and several
-random same-size ellipses, then measure the drop in the predicted-class
-probability.  If eye/mouth masks do not drop more than random masks, the model
-is not relying on those local cues --- a quantitative complement to Grad-CAM.
+random single eye-size ellipses, then measure the drop in the predicted-class
+probability.  Negative drops indicate an increase in probability. This historical design
+uses unequal mask sizes. Use w16_cam.py for matched-area comparisons.
 """
 
 from __future__ import annotations

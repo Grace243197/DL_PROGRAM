@@ -15,6 +15,14 @@ performance on unseen identities.
 
 ---
 
+## W16 evaluation · 12 December 2026
+
+[Report](reports/w16/W16_report.pdf) · [Reproduction guide](reports/w16/README.md) · [External data checklist](reports/w16/NTHU.md)
+
+The official checkpoints were timed on a laptop GPU and CPU. The Grad-CAM
+audit covers 27 distinct windows and three seeds. The binary controls use
+UTA-RLDD only. External evaluation awaits authorized NTHU-DDD data.
+
 ## W15 analysis · 12 December 2026
 
 [Results and reproduction guide](reports/w15/README.md) · [Seven-page report](reports/w15/W15_report.pdf) · [Offline error explorer](reports/w15/W15_cases.html) · [Speaker notes](reports/w15/defense_notes.md)
@@ -94,4 +102,4 @@ Full commands, frozen hashes and caveats: `W15_复现说明.md`.
   comparisons are read.
 - NTHU-DDD external validation is blocked by data access; protocol is frozen
   in `W16_外部验证协议_20261207.md`.
-- The LaTeX report needs xelatex/Overleaf; this machine has no TeX.
+- The W15 LaTeX report builds with XeLaTeX. The W16 report prints from its offline HTML file.
