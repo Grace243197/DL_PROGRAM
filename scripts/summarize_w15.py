@@ -210,7 +210,7 @@ def main():
     tables = {**prior_tables(), **fusion_tables(), **error_tables()}
     output.mkdir(parents=True, exist_ok=True)
     for name, frame in tables.items():
-        frame.to_csv(output / f"{name}.csv", index=False, float_format="%.9f")
+        frame.to_csv(output / f"{name}.csv", index=False, float_format="%.9f", lineterminator="\n")
         print(f"{name}: {len(frame)} rows")
 
 

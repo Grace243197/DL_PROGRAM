@@ -11,11 +11,12 @@ All figures are 300 dpi PNG + vector PDF, English labels, colorblind-safe.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 if __package__:
     from .summarize_w15 import error_tables, fusion_tables, prior_tables
 else:
     from summarize_w15 import error_tables, fusion_tables, prior_tables
-from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -67,7 +68,7 @@ def figure_prior_groups() -> None:
     frame["group"] = frame.group.str.removeprefix("leave_out_")
     frame = frame.sort_values("delta_mean")
     SRC_DIR.mkdir(parents=True, exist_ok=True)
-    frame.to_csv(SRC_DIR / "FigureW15_1_prior_groups.csv", index=False)
+    frame.to_csv(SRC_DIR / "FigureW15_1_prior_groups.csv", index=False, lineterminator="\n")
 
     fig, ax = plt.subplots(figsize=(5.5, 2.6))
     colors = [PALETTE["red"] if v < -0.02 else PALETTE["blue"] for v in frame["delta_mean"]]
@@ -88,7 +89,7 @@ def figure_prior_groups() -> None:
 
 def figure_fusion() -> None:
     frame = fusion_tables()["fusion"]
-    frame.to_csv(SRC_DIR / "FigureW15_2_fusion.csv", index=False)
+    frame.to_csv(SRC_DIR / "FigureW15_2_fusion.csv", index=False, lineterminator="\n")
     fig, axes = plt.subplots(1, 2, figsize=(7.3, 2.6), sharey=True)
     for ax, (cell, sub), title in zip(axes, frame.groupby("cell", sort=False),
                                       ["Frame + prior", "GRU + prior"]):
@@ -114,7 +115,7 @@ def figure_calibration() -> None:
     order = ["rf_prior", "frame", "frame_prior", "gru", "gru_prior"]
     frame["cell"] = pd.Categorical(frame["cell"], order, ordered=True)
     frame = frame.sort_values("cell")
-    frame.to_csv(SRC_DIR / "FigureW15_3_calibration.csv", index=False)
+    frame.to_csv(SRC_DIR / "FigureW15_3_calibration.csv", index=False, lineterminator="\n")
 
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.6))
     fig.subplots_adjust(wspace=.38)
@@ -142,7 +143,7 @@ def figure_subject_errors() -> None:
     frame = error_tables()["subjects"]
     subjects = frame["subject_id"]
     rf_rate, cnn_rate = frame.rf_prior_rate, frame.gru_prior_rate
-    frame.to_csv(SRC_DIR / "FigureW15_4_subject_errors.csv", index=False)
+    frame.to_csv(SRC_DIR / "FigureW15_4_subject_errors.csv", index=False, lineterminator="\n")
 
     fig, ax = plt.subplots(figsize=(6.4, 2.5))
     x = np.arange(len(subjects))

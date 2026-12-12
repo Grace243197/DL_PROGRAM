@@ -54,7 +54,7 @@ def main() -> int:
         })
     summary = pd.DataFrame(out_rows)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(args.output, index=False)
+    summary.to_csv(args.output, index=False, lineterminator="\n")
 
     lines = ["| model | fits | accuracy | mean confidence | ECE | Brier | NLL |",
              "|---|---:|---:|---:|---:|---:|---:|"]
