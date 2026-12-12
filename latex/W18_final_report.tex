@@ -834,9 +834,9 @@ representation and the evaluation protocol, not the data pipeline:
   reproduced at test 0.453386 vs the original 0.453001 ($\Delta = +0.0004$).
 \end{enumerate}
 
-\input{W15_results_section}
+\input{W15_results_section_final}
 
-\subsection{Visual corruption moves decision boundaries (W14)}
+\section{Visual corruption moves decision boundaries (W14)}
 
 \begin{table}[htbp]
 \centering
@@ -859,7 +859,7 @@ CNN-GRU-Fusion & 0.268 & $+0.040$ & $-0.055$ & $+0.050$ & $+0.025$ \\
 
 The sign of the corruption effect is not a robustness signal. Low light raises
 Macro-F1 for every cell ($+0.040$ to $+0.081$), and the fixed eye mask raises it
-for three of four cells; a fixed black rectangle is a detectable shortcut, not a
+for all four cells; a fixed black rectangle is a detectable shortcut, not a
 natural occlusion. The per-class breakdown shows why a higher Macro-F1 can
 coexist with a worse detector: under the eye mask, alert recall falls to
 0.10--0.18 while drowsy recall rises, so the model shifts its decision boundary
@@ -878,7 +878,7 @@ model still predicts a large share of mouth-masked windows as drowsy. The
 honest reading is that corruption changes which class the model prefers; it does
 not reveal a latent robustness that clean training failed to use.
 
-\subsection{Efficiency of the four cells}
+\section{Efficiency of the four cells}
 
 \begin{table}[htbp]
 \centering
@@ -899,14 +899,15 @@ CNN-GRU-Fusion & 1,246,307 & 3.48 & 4.81 & 208 \\
 \end{table}
 
 All four cells are within 1.0--1.25 M parameters; the 927 K-parameter backbone
-dominates. The prior-bearing heads add 75--319 K parameters and 0.7--2.0 ms per
+dominates. The heads add 74--319 K parameters (prior injection adds 31--118 K
+over the corresponding no-prior head), and head time is 0.45--2.03 ms per
 window. The GRU is not uniformly slower than frame pooling because the measured
 head time depends on the sequence length and the CUDA kernel schedule; the
 end-to-end range is 3.9--5.5 ms per window, i.e. 181--254 windows/s. This is
 fast enough for a 5-second window arriving every 5 seconds, but it does not
 include face detection, which is the dominant cost in the real-time demo.
 
-\subsection{Calibration and temperature scaling}
+\section{Calibration and temperature scaling}
 
 \begin{table}[htbp]
 \centering
@@ -942,6 +943,8 @@ as expected for a monotone transform. The residual ECE is limited by the
 validation split: nine subjects are too few to fit a transferable temperature,
 so the scaled probabilities should be read as a diagnostic, not as a deployable
 confidence estimate.
+
+\input{W16_external_section}
 
 \section{Discussion}
 
@@ -1065,9 +1068,11 @@ read as clean holdout estimates.
   fine-tuning should still select hyperparameters with subject-level CV on the
   42 training subjects.
 \item The external validation is \emph{frame-level} and uses a Kaggle mirror of
-  NTHU-DDD, not the official video release; the label space is binary
-  (alert vs drowsy), so it cannot test the low-vigilant class. It is a probe of
-  the frozen representation, not of the full temporal model.
+  NTHU-DDD with four subjects, not the official video release; the label space
+  is binary (alert vs drowsy), so it cannot test the low-vigilant class. The
+  four subjects are evaluated leave-one-subject-out, which gives a wide
+  subject-level uncertainty. It is a probe of the frozen representation, not of
+  the full temporal model.
 \item The corruption operators are deterministic (gamma + CLAHE, 15-pixel
   motion blur, fixed landmark-derived masks). The randomized-occluder and
   noise-block controls reduce the shortcut concern but remain a fixed parameter
@@ -1179,6 +1184,10 @@ AAAI}, 2018.
 provision for scaled disagreement or partial credit. \textit{Psychological
 Bulletin}, 70(4):213--220, 1968.
 
+\bibitem{nthu2023} NTHU-DDD: NTHU Drowsy Driver Detection (Kaggle mirror,
+frame-level release). \url{https://www.kaggle.com/datasets/suyashpokle2/nthu-ddd},
+accessed 12 December 2026.
+
 \end{thebibliography}
 
 \appendix
@@ -1239,7 +1248,9 @@ hash, seed, window counts, metrics, checkpoint path, and log path. Figure
 sources and QA are documented in \path{figures/README_figures.md}.
 
 Environment: Python 3.10.22, torch 2.14.1+cu126, torchvision 0.29.1+cu126,
-RTX 4060 Laptop 8 GB; \texttt{pytest -q} $\to$ 25 passed. A cross-machine
+RTX 4060 Laptop 8 GB; \texttt{pytest -q} $\to$ 64 passed on the integration
+branch. The W15/W16 analyses were rerun with torch 2.11.0+cu128 on an RTX 5060.
+A cross-machine
 reproduction of CNN-Frame used torch 2.11.0+cu128 on an RTX 5060 and produced
 test Macro-F1 0.2196 vs 0.2285 on the official environment.
 

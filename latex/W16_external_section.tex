@@ -1,0 +1,47 @@
+\section{External validation on NTHU-DDD}
+\label{sec:external}
+
+The NTHU-DDD Kaggle mirror \cite{nthu2023} provides labelled frames rather than
+videos, so this probe is \emph{frame-level} and binary (alert vs drowsy). The
+mirror contains four subjects and 16,800 frames (9,000 drowsy, 7,800 alert).
+We evaluate leave-one-subject-out: the probe is fitted on three subjects and
+tested on the fourth, repeated four times. Faces are cropped with the same
+MediaPipe pipeline and encoded by the same frozen MobileNetV3-Small. The probe
+is StandardScaler plus logistic regression, with the regularization strength
+chosen by an inner leave-one-subject-out on the training subjects. The same
+frame-level probe is fitted on UTA-RLDD (one valid frame per window) as an
+in-domain control, with low-vigilant mapped to alert and, separately, to
+drowsy.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Frame-level binary probe. NTHU-DDD is evaluated leave-one-subject-out
+over four subjects; the UTA-RLDD rows are in-domain controls. Macro-F1 and AUC
+are computed on the pooled test frames; the NTHU bracket is a subject-level
+bootstrap 95\% CI (1,000 draws).}
+\label{tab:external}
+\begin{tabular}{lrrrrr}
+\toprule
+Data / control & Macro-F1 & AUC & Balanced acc. & Alert rec. & Drowsy rec. \\
+\midrule
+NTHU-DDD (frame) & __NTHU_F1__ & __NTHU_AUC__ & __NTHU_BA__ & __NTHU_RA__ & __NTHU_RD__ \\
+UTA low$\to$alert & 0.468 & 0.501 & 0.470 & 0.686 & 0.254 \\
+UTA low$\to$drowsy & 0.438 & 0.473 & 0.442 & 0.201 & 0.683 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On NTHU-DDD the probe reaches a pooled Macro-F1 of __NTHU_F1__ (subject
+bootstrap 95\% CI __NTHU_CI_LO__--__NTHU_CI_HI__), AUC __NTHU_AUC__, and
+balanced accuracy __NTHU_BA__; the four leave-one-subject-out folds have mean
+Macro-F1 __NTHU_FOLD_MEAN__ $\pm$ __NTHU_FOLD_SD__. The in-domain UTA
+controls reach 0.468 (low$\to$alert) and 0.438
+(low$\to$drowsy). __NTHU_INTERPRETATION__
+
+This result must be read separately from the three-class UTA table. The probe
+is fitted on each dataset's own training subjects, the NTHU label space has no
+low-vigilant class, and the mirror is not the official 36-subject video
+release. It tests whether the frozen representation carries alert-versus-drowsy
+signal in a second dataset; it does not test the temporal heads or the FiLM
+gate.

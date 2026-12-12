@@ -361,7 +361,7 @@ def build() -> Path:
     caption(s, 0.75, 5.85, 6.35, "Change in Macro-F1 under five deterministic visual conditions; priors stay clean.")
     bullets(s, 8.05, 1.80, 4.55, 3.7, [
         ("Low light raises Macro-F1 for every cell (+0.04 to +0.08).", 0),
-        ("Fixed eye mask raises 3/4 cells; alert recall still collapses.", 0),
+        ("Fixed eye mask raises all four cells; alert recall still collapses.", 0),
         ("Motion blur is the only consistently negative condition for prior cells.", 0),
         ("Matched augmix removes blur loss but the clean score drops; mouth shift persists.", 0),
         ("A fixed mask is a detectable shortcut, not natural occlusion.", 0),
@@ -403,7 +403,7 @@ def build() -> Path:
         ("Windows are correlated and video labels are not per-window ground truth.", 0),
         ("Corruption is deterministic and fixed-parameter, not natural degradation.", 0),
         ("The backbone is frozen; no fine-tuning pilot was completed.", 0),
-        ("External probe is frame-level, binary, and uses a Kaggle NTHU-DDD mirror.", 0),
+        ("External probe is frame-level, binary, and uses a four-subject Kaggle NTHU-DDD mirror.", 0),
         ("Temperature is fitted on nine validation subjects.", 0),
         ("The demo is a research prototype, not a medical or driving-safety product.", 0),
     ], size=14, gap=9)
