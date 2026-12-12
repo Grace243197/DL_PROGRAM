@@ -1,5 +1,7 @@
 # PR: W14/W15 integration + W16 external validation, final report, defense deck
 
+> Historical record of a previous merge. The new local integration is documented in [the final audit](W16_交付说明_20261212.md).
+
 > Base: `main`  ·  Head: `main` (the integration was fast-forwarded)
 > **Status: pushed to `origin/main` at `1f77a45`.** PR #8 can be closed as
 > superseded; its commits are ancestors of `main`. The separate `w16-final`

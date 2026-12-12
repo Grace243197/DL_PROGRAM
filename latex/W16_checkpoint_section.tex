@@ -1,0 +1,109 @@
+\section{Timing the trained models}
+\label{sec:timing}
+
+We loaded the four official seed-42 checkpoints and the frozen ImageNet
+MobileNetV3-Small encoder. Each run processed one 5-second window (16 frames,
+FP32). We took the first accepted window from each of the 27 test videos
+(nine people), warmed up each configuration ten times, then made three passes.
+The 81 measurements per configuration include repeated inputs. We synchronized
+CUDA after warm-up and after every timed forward pass. The CPU used four PyTorch threads.
+
+\begin{center}
+\small
+\captionof{table}{Latency in ms per window. Forward includes the encoder and
+trained head on prepared inputs. Replay starts with a saved crop archive.
+All times are means except P95. The final column uses the GPU replay mean.}
+\label{tab:efficiency}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Forward} & \multicolumn{3}{c}{GPU replay}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-7}
+Model & Parameters & GPU & CPU & Mean & P95 & Windows/s\\
+\midrule
+Frame & 1,001,251 & 4.12 & 19.46 & 14.93 & 17.88 & 67.0\\
+Frame + priors & 1,119,011 & 4.41 & 18.65 & 16.52 & 21.08 & 60.5\\
+GRU & 1,215,011 & 5.36 & 19.75 & 17.10 & 22.18 & 58.5\\
+GRU + priors & 1,246,307 & 5.73 & 20.55 & 18.19 & 22.92 & 55.0\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The shared encoder accounts for 927,008 parameters. On the RTX 4060 Laptop
+GPU, the GRU with priors took 5.73 ms for inference and 18.19 ms for replay.
+Replay includes reading the NPZ file, preparing inputs and any priors,
+transferring tensors, running the model and copying the output to the CPU.
+The three passes may benefit from file caching.
+
+\begin{center}
+\includegraphics[width=.92\linewidth]{w16/W16_inference_time.pdf}
+\captionof{figure}{Latency on the same saved windows. Bars show means and dots
+show the 95th percentile for each path. The two panels use the same scale.}
+\label{fig:trained-time}
+\end{center}
+
+A separate CPU pass ran face and landmark extraction and prior summarization
+on the \emph{already cropped} inputs. It averaged 94.73 ms per window
+(P95 97.45 ms, 27 windows). These costs cannot simply be added to replay.
+Neither measurement includes live capture, video decoding or the wait for
+a complete window. The reported throughput therefore cannot establish a
+camera frame rate or a response time for a driver.
+
+\clearpage
+\section{What changes when we mask the eyes or mouth?}
+\label{sec:attribution}
+
+\textbf{Grad-CAM across seeds.} We evaluated the official GRU with priors
+(seeds 42, 43 and 44) on the same 27 windows. For each run we differentiated
+the clean predicted class logit with respect to the final convolutional maps.
+We spatially averaged each channel's gradients, applied a rectifier to the
+weighted sum and scaled all 16 frames by one window maximum. Each map has
+only $5\times5$ spatial cells. On CPU, all 81 runs reproduced the ordinary
+forward probabilities (maximum absolute difference 0).
+
+\begin{center}
+\includegraphics[width=.65\linewidth]{w16/W16_cam_grid.pdf}
+\captionof{figure}{Mean normalized Grad-CAM by video label and block of four
+frames. Each row covers nine windows and three seeds. Brighter cells mark a
+larger positive contribution to the predicted logit at this resolution.}
+\label{fig:trained-cam}
+\end{center}
+
+All three runs predicted the same class on 15 of 27 windows. On the other 12,
+the target logit varied by seed. A bright region in the average map cannot
+identify a specific facial feature or establish a common decision rule.
+
+\textbf{Paired mask test.} We held the priors and the clean predicted class
+$c$ fixed. The drop $d(m)=p_c(x)-p_c(x_m)$ is positive when masking reduces
+confidence in that class. For each eye pair (930 pixels) or mouth mask
+(1,077 pixels), we compared its fixed position with five distinct translations
+of the same shape and area that avoided the original mask. Each placement
+stayed fixed across the 16 frames. This gives $27\times3\times2\times6=972$
+masked evaluations. We subtracted the five-control mean from the fixed drop,
+averaged across seeds and videos within each person, then weighted the nine
+people equally.
+
+\begin{center}
+\small
+\captionof{table}{Drops in probability, in percentage points. SD describes
+variation across people. Positive excess means a larger drop at the target.}
+\label{tab:paired-masks}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Region & Fixed & Control mean & Excess & SD & Positive excess\\
+\midrule
+Eye pair & 34.89 & 31.70 & $+3.19$ & 15.48 & 4/9\\
+Mouth & 29.91 & 37.34 & $-7.43$ & 12.40 & 2/9\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\begin{center}
+\includegraphics[width=.73\linewidth]{w16/W16_mask_controls.pdf}
+\captionof{figure}{Excess probability drop by person. A point below zero means
+that translated masks reduced confidence more than the target mask.}
+\label{fig:trained-masks}
+\end{center}
+
+Both fixed masks reduced confidence on average. Once we controlled for area,
+neither region consistently produced a larger drop across people. These
+perturbations isolate the visual input while the model retains its clean
+priors. They do not measure a change in classification accuracy.

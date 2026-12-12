@@ -15,9 +15,17 @@ performance on unseen identities.
 
 ---
 
+## Final report and presentation
+
+[25-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](W16_交付说明_20261212.md)
+
+Run `python scripts/verify_final_results.py` to verify the saved results without
+local model weights or videos. Report pages 17–18 and slides 12–14 cover trained
+checkpoint latency, three-seed Grad-CAM and area-matched occlusion controls.
+
 ## W16 evaluation · 12 December 2026
 
-[Report](reports/w16/W16_report.pdf) · [Reproduction guide](reports/w16/README.md) · [External data checklist](reports/w16/NTHU.md)
+[Original local study](reports/w16/W16_report.pdf) · [Reproduction guide](reports/w16/README.md) · [External data checklist](reports/w16/NTHU.md)
 
 The official checkpoints were timed on a laptop GPU and CPU. The Grad-CAM
 audit covers 27 distinct windows and three seeds. The window controls use
@@ -41,9 +49,9 @@ mouth geometry produced the largest losses in each RF run.
 | W13 midterm | Report, LaTeX/PDF, Figures 1–3, dashboard | `main`, `latex/`, `figures/`, `reports/` |
 | W14 corruption | Deterministic 5-condition corruption, gate probe, prior ablation, matched augmentation | branch `w14-corruption` (PR #8, canonical) |
 | W15 analyses | Prior-group ablation, FiLM vs concat, RF/CNN error analysis, calibration, quality gate | [W15 evidence](reports/w15/README.md) |
-| W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, NTHU-DDD frame-level external probe | `W16_*`, `scripts/`, `reports/gradcam/`, `experiments/w16/external/` |
+| W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, NTHU-DDD frame-level external probe | `W16_*`, `scripts/`, `reports/w16/tables/`, `experiments/w16/external/` |
 | W17 demo | Single-window CLI + realtime webcam/video demo + recorded fallback clip | `demo/`, `reports/defense/` |
-| Final report / slides | Full LaTeX draft + 14-slide editable deck | `latex/W18_final_report.tex`, `reports/defense/SET4750G_final_defense.pptx` |
+| Final report / slides | 25-page report + 17-slide editable deck | `latex/W18_final_report.tex`, `reports/defense/SET4750G_final_defense.pptx` |
 
 Canonical numbers and "do not mix" rules:
 `W15_结果口径与交接_20261207.md`.
@@ -62,7 +70,7 @@ features/       cached features and windows.csv (local, gitignored)
 splits/         frozen subject-disjoint and within-subject splits
 figures/        report figures (W13 through W16)
 reports/        dashboard, corruption previews, error cases, Grad-CAM
-latex/          W13 report source + W15 results section
+latex/          Final report, W15 and W16 sections, earlier materials
 demo/           inference CLIs and realtime demo
 tests/          unit tests
 ```

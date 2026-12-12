@@ -1,4 +1,4 @@
-\section{External validation on NTHU-DDD}
+\section{A binary frame probe fitted within NTHU-DDD}
 \label{sec:external}
 
 The NTHU-DDD Kaggle mirror \cite{nthu2023} provides labelled frames rather than
@@ -19,8 +19,7 @@ drowsy.
 \small
 \caption{Frame-level binary probe. NTHU-DDD is evaluated leave-one-subject-out
 over four subjects; the UTA-RLDD rows are in-domain controls. Macro-F1 and AUC
-are computed on the pooled test frames; the NTHU bracket is a subject-level
-bootstrap 95\% CI (1,000 draws).}
+are computed on the pooled test frames, and the NTHU interval appears in Figure~\ref{fig:external}.}
 \label{tab:external}
 \begin{tabular}{lrrrrr}
 \toprule
@@ -42,16 +41,26 @@ result; the error bar is the subject-level bootstrap 95\% CI.}
 \label{fig:external}
 \end{figure}
 
-On NTHU-DDD the probe reaches a pooled Macro-F1 of 0.481 (subject
-bootstrap 95\% CI 0.410--0.535), AUC 0.540, and
-balanced accuracy 0.530; the four leave-one-subject-out folds have mean
-Macro-F1 0.469 $\pm$ 0.057. The in-domain UTA
-controls reach 0.468 (low$\to$alert) and 0.438
-(low$\to$drowsy). This is close to the binary chance level and essentially the same as the UTA frame-level controls (0.438--0.468): the frozen representation does not transfer cleanly to a second dataset. The probe is also strongly biased toward alert (83.5\% alert recall versus 22.5\% drowsy recall), so the pooled Macro-F1 flatters a detector that misses most drowsy frames.
+Pooling held-out predictions across the four folds gives Macro-F1
+0.481 (95\% participant bootstrap interval 0.410--0.535, 1,000 draws).
+The unweighted fold mean was $0.469\pm0.057$ (sample SD). The probe
+classified only 19.6\% of frames as drowsy and detected 2,027 of 8,997
+drowsy frames. AUC was 0.540. Neither the number of highly correlated
+frames nor the number of resamples offsets the small participant count.
 
-This result must be read separately from the three-class UTA table. The probe
-is fitted on each dataset's own training subjects, the NTHU label space has no
-low-vigilant class, and the mirror is not the official 36-subject video
-release. It tests whether the frozen representation carries alert-versus-drowsy
-signal in a second dataset; it does not test the temporal heads or the FiLM
-gate.
+\textbf{Separate UTA window controls.} For comparison, a second UTA
+analysis averaged valid features over 16 sampled frames per window, used
+a fixed logistic penalty parameter $C=1$ and applied a 10\% detection
+failure threshold. This excluded 40 training and 22 validation windows
+but retained all 3,323 test windows. With low vigilance mapped first to
+alert and then to drowsy, the visual model scored 0.488 and 0.451
+Macro-F1. RF on the priors scored 0.604 and 0.557 (three-seed means).
+The one-frame rows in Table~\ref{tab:external} instead use the first
+valid frame and validation-selected $C$. These controls differ in more
+than the number of frames.
+
+Each dataset supplied its own training participants. The NTHU experiment
+tests a newly fitted classifier on held-out people from the same mirror.
+It provides no zero-shot transfer score for a UTA-trained classifier,
+no evaluation of the GRU or FiLM gate and no result on the official
+NTHU-DDD videos.

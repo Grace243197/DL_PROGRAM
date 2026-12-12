@@ -1,4 +1,4 @@
-% Included by reports/w15/W15_report.tex. Needs graphicx, caption, booktabs, amsmath.
+% Included by latex/W18_final_report.tex. Needs graphicx, caption, booktabs, amsmath.
 % Set \graphicspath to the project's figures directory.
 \providecommand{\analysispage}{\par}
 \providecommand{\source}[1]{\par{\small #1\par}}
@@ -34,7 +34,7 @@ The independent rerun changed the full-model mean by $+0.0004$ and kept the same
 
 \analysispage
 \subsection{Fusion depends on the visual condition}
-We paired locally retrained FiLM and concatenation runs by backbone, visual condition and seed. This comparison uses pixel scaling by 0.35, Gaussian blur ($7\times7$, $\sigma=2$) and fixed black bands over the eyes or mouth. These transforms and checkpoints differ from the official W14 experiment. We compare the two fusion methods only within this set.
+We paired locally retrained FiLM and concatenation runs by temporal head, visual condition and seed. This comparison uses pixel scaling by 0.35, Gaussian blur ($7\times7$, $\sigma=2$) and fixed black bands over the eyes or mouth. These transforms and checkpoints differ from the official W14 experiment. We compare the two fusion methods only within this set.
 
 \begin{center}\small\sffamily
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrc@{}}
@@ -67,7 +67,7 @@ Both visual pathways favor FiLM on average for clean and dark inputs, and concat
 
 \analysispage
 \subsection{Which errors do the models share?}
-We aligned the misclassified windows with the official test inventory by file identifier, subject, video and label. The RF export matches all nine cells of the confusion matrix for seed 44, selected by validation Macro-F1. The visual exports use seed 42. These are individual fits. The analysis compares errors on the same windows and does not estimate an average over seeds.
+We aligned the misclassified windows with the official test inventory by file identifier, subject, video and label. The RF export matches all nine cells of the confusion matrix for seed 44, selected by validation Macro-F1. The locally retrained visual exports use seed 42. These are individual fits. The analysis compares errors on the same windows and does not estimate an average over seeds.
 
 \begin{center}\small\sffamily
 \begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrlr@{}}
@@ -118,7 +118,7 @@ GRU + priors &10&46& Drowsy & Alert &0.999895\\
 \end{center}
 
 \subsection{Calibration across all windows}
-Ten-bin expected calibration error (ECE) weights each bin's absolute confidence--accuracy gap by its share of windows. The multiclass Brier score averages the summed squared probability errors. The GRU with priors averaged 91.4\% confidence against 25.7\% accuracy (ECE 0.657). RF averaged 55.1\% confidence against 45.9\% accuracy (ECE 0.098). The handpicked examples above do not enter these statistics separately.
+Ten-bin expected calibration error (ECE) weights each bin's absolute confidence--accuracy gap by its share of windows. The multiclass Brier score averages the summed squared probability errors. Across three local fits the GRU with priors averaged 91.4\% confidence against 25.7\% accuracy (ECE 0.657). The single RF fit averaged 55.1\% confidence against 45.9\% accuracy (ECE 0.098). The handpicked examples above do not enter these statistics separately.
 
 \subsection{Interim summary}
 The largest RF losses came from removing pose and mouth features. The direction of the fusion effect depended on the input. The nine held-out subjects, correlated windows, video-level labels and fixed visual interventions limit generalization. Before using a confidence threshold, we would need independent subjects, verification of ambiguous labels and calibration on a separate validation set.

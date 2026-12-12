@@ -16,7 +16,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs,array,tabularx,seqsplit}
-\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[font=small,labelfont=bf,skip=6pt,hypcap=false]{caption}
 \usepackage{enumitem}
 \setlist{itemsep=2pt,topsep=3pt,parsep=0pt,leftmargin=1.5em}
 \usepackage{listings}
@@ -74,36 +74,25 @@ with Temporal Visual Features\par}
 \vspace{2pt}
 
 \begin{abstract}
-\noindent Vision-based drowsiness detection often reports accuracy above 99\%, but those
-numbers usually come from subject-dependent, frame-level evaluation, where the
-same subject and near-duplicate frames cross the train/test boundary. We study
-three-class fatigue recognition on UTA-RLDD (60 subjects, 22,553 5-second
-windows) with a 2×2 factorial design that separates temporal modeling
-(frame pooling vs a causal GRU) from prior injection (none vs a FiLM-style gate
-over 34 facial descriptors), all on a frozen ImageNet-pretrained
-MobileNetV3-Small encoder. Under the primary subject-disjoint split (42/9/9
-subjects, 3 seeds), the best CNN cell reaches test Macro-F1 0.268, far below an
-interpretable Random-Forest baseline on the same priors (0.453); a linear probe
-on the cached features lands in the same 0.22--0.24 range, locating the
-bottleneck in the frozen representation. Under a within-subject split the same
-cells saturate at 0.997--0.998, a $+0.730$--$0.765$ honesty gap. Post-midterm
-experiments add four findings. First, a deterministic five-condition corruption
-study and matched augmentation show that corruption \emph{moves decision
-boundaries} rather than revealing robustness: low light and eye/mouth masks can
-raise Macro-F1 while collapsing alert recall. Second, leave-one-group-out
-ablation on the priors shows that head pose ($-0.043$) and mouth ($-0.029$)
-carry most of the RF signal, while the eye group is largely redundant
-($-0.008$). Third, FiLM beats concatenation on clean video but loses under
-Gaussian blur, and the implemented gate depends on the priors only, so it cannot
-adapt to visual degradation; H2 is therefore tested by prior ablation and is not
-supported (prior swap $\Delta$ $-0.020$ to $+0.028$). Fourth, CNN errors are
-subject-clustered and badly calibrated (ECE 0.58--0.66 vs 0.098 for RF);
-temperature scaling reduces ECE to 0.10--0.19 without changing accuracy. A
-frame-level probe on a four-subject NTHU-DDD mirror reaches Macro-F1
-0.481, consistent with a representation bottleneck (the probe tests the frozen
-features, not the temporal heads). We report the negative result, the per-class failure
-mode (alert recall 0.079--0.210), the external probe, and the protocol lessons
-rather than a new state-of-the-art number.
+\noindent How well does a fatigue classifier recognize a person it has never
+seen? We compared frame averaging and a causal GRU, each with and without
+34 facial priors, using frozen MobileNetV3-Small features from 22,553
+five-second windows of UTA-RLDD. With all 60 participants represented in
+every split, the CNN models scored 0.997--0.998 Macro-F1. When we held out
+nine people, they scored 0.232--0.268 and recalled only 7.9--21.0\% of alert
+windows. A random forest (RF) using the priors alone scored 0.453 on those
+people. Removing head pose or mouth geometry hurt RF most. FiLM improved
+mean Macro-F1 on clean inputs relative to concatenation, but the GRU
+comparison reversed under Gaussian blur. Temperature scaling reduced the
+four CNNs' mean calibration errors from 0.582--0.658 to 0.138--0.167
+without changing accuracy. The trained models took 4.12--5.73 ms per
+window on a laptop GPU with prepared inputs. Across three seeds, Grad-CAM
+targets agreed on 15 of 27 windows. Masking eyes or mouth showed no
+consistent excess confidence loss over equal-area controls. In a separate
+binary study, a classifier fitted within a four-person NTHU-DDD frame
+sample scored 0.481 Macro-F1 and recalled 22.5\% of drowsy frames.
+These results show why evaluations on new participants need class-level
+recall alongside aggregate scores.
 \end{abstract}
 
 \section{Introduction}
@@ -156,21 +145,20 @@ The hypotheses were fixed before the main comparison.
   training recipe and varies only temporal modeling and prior injection.
 \item A within-subject vs subject-disjoint comparison on the same windows and
   the same cached features, yielding a reproducible honesty gap.
-\item A strict negative result with a per-class failure analysis: frozen
-  ImageNet features with a shallow head do not beat an RF-Prior baseline under
-  fair evaluation, and collapsed alert recall is the main cause.
+\item A comparison with RF under subject-disjoint evaluation. The frozen
+  visual models trail RF in both alert and drowsy recall.
 \item A reproducible pipeline: a frozen split, a frozen feature cache, per-run
   logging, subject-level bootstrap confidence intervals, and cross-machine
   reproduction of one CNN cell and the RF baseline.
-\item A deterministic five-condition corruption study with matched augmentation,
-  showing that corruption-induced score changes are decision-boundary shifts and
-  shortcut removal, not evidence of robustness.
+\item Five deterministic visual conditions with matched augmentation,
+  tracing changes in predicted class frequencies alongside Macro-F1.
 \item A prior-group ablation that separates head pose, mouth, eye, event, and
   quality descriptors, and a FiLM-versus-concatenation ablation across five
   visual conditions.
-\item A per-subject error, calibration, and efficiency analysis showing that
-  CNN failures are subject-clustered and overconfident, and that temperature
-  scaling fixes calibration without fixing accuracy.
+\item A subject-level error audit and an evaluation of validation-fitted
+  temperature scaling on the original test split.
+\item Trained-checkpoint timing, three-seed Grad-CAM and equal-area controls
+  for the eye and mouth masks.
 \item A frame-level, subject-disjoint external probe on NTHU-DDD, reported
   separately from the three-class UTA results because the label spaces differ.
 \end{enumerate}
@@ -213,11 +201,10 @@ A second line replaces handcrafted indices with convolutional features. Hassan
 et al.~\cite{hassan2026bench} benchmark attention-enhanced CNNs (SE, spatial,
 ECA, CBAM) and transfer learning on NTHU-DDD, reporting 99.63\% accuracy;
 transformer variants reach 99.15\% on eye-state classification
-\cite{hassan2025transformer}. These numbers are real but are obtained under
-subject-dependent, frame-level evaluation: adjacent frames from the same video
-appear in both training and test sets, and the same subject contributes to
-both. Such protocols measure memorization of identity and near-duplicate frames
-as much as fatigue.
+\cite{hassan2025transformer}. These targets and sampling units differ from
+three-class window classification. When frames from the same video cross
+the train/test boundary, models can use recording-specific cues. Such
+scores alone cannot establish performance on unseen people.
 
 \subsection{Temporal and lightweight sequence models}
 
@@ -408,17 +395,17 @@ for all prior-bearing cells.
 $z$ only, changing the image while holding $z$ fixed cannot change the gate.
 We therefore replace the true prior vector by the training mean (zero after
 standardization) and record the paired change in Macro-F1,
-$\Delta_{\text{prior}}$. A positive value means the model benefits from the true
-priors; a stable near-zero value means the priors are not used as an
-adaptive robustness signal. The test is run on all 12 clean-trained
-checkpoints (4 cells $\times$ 3 seeds) under five visual conditions.
+$\Delta_{\text{prior}}=F_{\rm real}-F_{\rm mean}$. A positive value means
+that the true priors helped. We test the two prior-bearing cells across three
+seeds and five conditions (30 pairs). This replacement changes both the direct
+prior input and the gate, so it measures their combined contribution.
 
 \textbf{Deterministic corruption.} The W14 protocol applies five conditions to
 the aligned $160\times160$ crops while keeping the priors clean:
 (a) original; (b) low light, gamma darkening ($\gamma=2.0$) followed by CLAHE;
-(c) motion blur with a 15-pixel kernel; (d) a fixed black eye band; and
-(e) a fixed black mouth band. The masks are derived from landmark statistics,
-so the same image coordinates are used for every frame. Each checkpoint is
+(c) motion blur with a 15-pixel kernel, (d) two fixed black ellipses over the
+eyes, and (e) a fixed black ellipse over the mouth. Each mask uses the same
+landmark-derived coordinates on every aligned crop. Each checkpoint is
 evaluated on every condition, and the score change is taken relative to its own
 original-image score.
 
@@ -443,8 +430,8 @@ blur, eye-mask, and mouth-mask inputs.
 error (ECE), the multiclass Brier score, and negative log-likelihood (NLL) on
 the test split for all CNN cells (3 seeds) and the RF baseline. Temperature
 scaling fits a single scalar $T$ on the validation split by minimizing NLL and
-is then applied to test. Parameter counts and end-to-end latency are measured
-per window on the same GPU, with the backbone and head timed separately.
+is then applied to test. We measure forward time and replay from saved
+face crops separately using the four trained seed-42 checkpoints.
 
 \textbf{External validation.} The NTHU-DDD Kaggle mirror provides labelled
 frames rather than videos, so the external probe is \emph{frame-level} and
@@ -591,7 +578,7 @@ is one reason the within-subject numbers saturate.
 \centering
 \small
 \caption{Dataset and split composition. Subject-disjoint: 42/9/9 subjects;
-within-subject: 70/15/15 windows per (subject, label), all 60 subjects in every
+within-subject: 70/15/15\% of windows per (subject, label), all 60 subjects in every
 split (see Appendix B).}
 \label{tab:dataset}
 \begin{tabular}{lrrrrrr}
@@ -611,8 +598,9 @@ test & 9 & 27 & 3,323 & 1,099 & 1,112 & 1,112 \\
 
 Model selection uses \textbf{5-fold subject-level cross-validation on the 42
 training subjects only} (80 validation-only runs). The 9-subject validation
-split is used only for early stopping, because it is too small to select
-configurations: an exploratory 16-config grid selected a configuration with
+split supports early stopping and, later, calibration. An exploratory
+16-configuration grid illustrates the risk of selecting by this small split alone.
+It selected a configuration with
 validation Macro-F1 0.503 that then scored only \textbf{0.175} on test, below
 the default recipe (validation 0.419 / test 0.247).
 
@@ -629,8 +617,8 @@ in \S\ref{sec:evalprotocol}.
 
 \textbf{RF-Prior.} A Random Forest (300 trees, \texttt{min\_samples\_leaf=2})
 on the same 34 priors; it is the strongest prior-only baseline and the main
-reference point. It has no video-level output or bootstrap CI in the current
-pipeline, so those cells are marked ``---''.
+reference point. A follow-up run on the same test windows supplied video-level
+scores and participant bootstrap intervals.
 
 \textbf{Majority class.} The majority-class baseline (0.167 test Macro-F1) is
 reported as a floor.
@@ -647,9 +635,9 @@ all five conditions, giving 60 evaluations. Priors always come from the clean
 input; only the visual branch is corrupted. The matched-augmentation study
 retrains each cell for 3 seeds on a cache in which each training window is
 randomly assigned one of the five conditions, and evaluates the resulting
-checkpoints on the same clean and corrupted test sets. Fixed-box masks are
-reported separately from randomized occluders because a fixed black rectangle is
-a detectable distribution shift, not a natural occlusion.
+checkpoints on the same clean and corrupted test sets. We keep these fixed
+ellipses separate from the black bands in the retrained fusion comparison and
+from the area-matched controls in \S\ref{sec:attribution}.
 
 \subsection{Calibration and efficiency protocol}
 
@@ -658,9 +646,8 @@ bins. ECE is the bin-share-weighted absolute gap between mean confidence and
 accuracy; the Brier score is the mean summed squared class-probability error;
 NLL is the mean negative log-probability of the true class. Temperature scaling
 fits one scalar on the 9-subject validation split and applies it unchanged to
-test. Efficiency is measured on the same CUDA device with batch size 1 per
-window: backbone time, head time, end-to-end time, and windows per second. The
-backbone is timed once per frame batch and the head once per window.
+test. We report ECE averaged over seeds separately for each CNN cell.
+Section~\ref{sec:timing} gives the timing protocol.
 
 \section{Results}
 
@@ -669,15 +656,16 @@ backbone is timed once per frame batch and the head once per window.
 \begin{table}[htbp]
 \centering
 \small
-\caption{Main comparison under the subject-disjoint split (3 seeds; mean
-$\pm$ seed SD). Test numbers are exploratory (see \S\ref{sec:limitations}). Best CNN in bold;
-RF-Prior is the reference.}
+\caption{Exploratory subject-disjoint results (three seeds, mean $\pm$ SD).
+The last column gives window Macro-F1 bounds from participant bootstraps.
+RF uses seed 42. The CNN bounds average the three per-seed endpoints and
+are descriptive.}
 \label{tab:main}
 \begin{tabular}{lrrrrr}
 \toprule
-Model & val Macro-F1 & test Macro-F1 & \shortstack{test video\\(mean-prob)} & test QWK & test 95\% CI \\
+Model & val Macro-F1 & test Macro-F1 & \shortstack{test video\\(mean-prob)} & test QWK & 95\% bounds \\
 \midrule
-\textbf{RF-Prior} & 0.433 $\pm$ 0.002 & \textbf{0.453 $\pm$ 0.003} & 0.526 & 0.170 & 0.365--0.541 \\
+\textbf{RF-Prior} & 0.433 $\pm$ 0.002 & \textbf{0.453 $\pm$ 0.003} & 0.526 & 0.168 & 0.365--0.541 \\
 CNN-Frame & 0.371 $\pm$ 0.006 & 0.232 $\pm$ 0.015 & 0.228 & $-0.175$ & 0.153--0.299 \\
 CNN-Frame-Prior & 0.434 $\pm$ 0.008 & 0.253 $\pm$ 0.023 & 0.235 & $-0.126$ & 0.167--0.331 \\
 CNN-GRU & 0.388 $\pm$ 0.021 & 0.253 $\pm$ 0.013 & 0.277 & $-0.113$ & 0.181--0.327 \\
@@ -716,14 +704,12 @@ CNN-GRU-Fusion & 0.169 & 0.327 & 0.356 \\
 \end{tabular}
 \end{table}
 
-The failure is concentrated in the \textbf{alert} class. CNN alert recall
-collapses to 0.079--0.210, whereas RF-Prior reaches 0.452. Prior injection
-raises alert recall from 0.135 to 0.210 for the frame cells and from 0.079 to
-0.169 for the GRU cells, but not close to RF. Low-vigilant recall is comparable
-or slightly higher for the GRU cells (up to 0.368) than for RF (0.352); the
-Macro-F1 gap is therefore driven mainly by the collapsed alert class, not by
-low-vigilant confusion. Figure 2 shows the same pattern as row-normalized
-confusion matrices.
+Alert recall is particularly low for the CNN cells (0.079--0.210 versus
+0.452 for RF). Adding priors raises mean alert recall from 0.135 to 0.210
+for frame pooling and from 0.079 to 0.169 for the GRU. All four CNNs also
+trail RF on drowsy recall (0.213--0.371 versus 0.567). In contrast, the two
+GRU variants bracket RF on low-vigilance recall.
+Figure~\ref{fig:confusion} shows where the missed windows go.
 
 \begin{figure}[htbp]
 \centering
@@ -743,7 +729,7 @@ whereas the CNN collapses alert into low-vigilant and drowsy. Test Macro-F1 is
 \centering
 \small
 \caption{Window Macro-F1 under subject-disjoint vs within-subject (3 seeds;
-within values are mean $\pm$ seed SD).}
+gaps use unrounded scores and within values are mean $\pm$ seed SD).}
 \label{tab:within}
 \begin{tabular}{lrrr}
 \toprule
@@ -752,31 +738,28 @@ Model & subject-disjoint test & within test & gap \\
 RF-Prior & 0.453 & 0.816 $\pm$ 0.004 & \textbf{+0.363} \\
 CNN-Frame & 0.232 & 0.9973 $\pm$ 0.0003 & \textbf{+0.765} \\
 CNN-Frame-Prior & 0.253 & 0.9972 $\pm$ 0.0010 & \textbf{+0.744} \\
-CNN-GRU & 0.253 & 0.9982 $\pm$ 0.0005 & \textbf{+0.746} \\
+CNN-GRU & 0.253 & 0.9982 $\pm$ 0.0005 & \textbf{+0.745} \\
 CNN-GRU-Fusion & 0.268 & 0.9981 $\pm$ 0.0002 & \textbf{+0.730} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The within-subject split changes the picture completely. RF-Prior rises from
-0.453 to 0.816, and all four CNN cells rise to \textbf{0.997--0.998}, with
-video-level Macro-F1 1.000. This is not evidence of near-perfect fatigue
-detection: on this split the same subjects and the same videos contribute
-windows to train, validation, and test, so the task largely reduces to
-recognizing identity and recording conditions. The within numbers quantify the
-\textbf{honesty gap} (H3), not deployment performance; H1/H2 are therefore read
-only on the subject-disjoint split.
+RF-Prior rises from 0.453 to 0.816, and all four CNN cells reach
+\textbf{0.997--0.998} when every person appears in every split. The test
+windows also change (3,323 versus 3,378). Although both protocols use the
+same full inventory, the contrast cannot isolate the effects of identity,
+recording conditions and test composition. H3 concerns this protocol gap.
+We assess H1 and H2 on the subject-disjoint split.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{Figure3_within_vs_disjoint.pdf}
+\includegraphics[width=\linewidth]{w16/W16_protocol_gap.pdf}
 \caption{Window-level test Macro-F1 under the subject-disjoint (dark) and
 within-subject (light) splits, mean $\pm$ seed SD ($n = 3$). Delta labels show
-within $-$ subject-disjoint. The within-subject split shares subjects and
-videos across train, validation, and test, so its scores are an upper bound on
-leakage rather than deployment performance. The dashed line is the
-majority-class baseline (0.167). Vector file:
-\texttt{figures/Figure3\_within\_vs\_disjoint.pdf}.}
+within $-$ subject-disjoint. The within-subject protocol allows windows from
+the same video to cross splits. The dashed line marks the majority-class
+baseline (0.167). Vector file:
+\texttt{figures/w16/W16\_protocol\_gap.pdf}.}
 \label{fig:within}
 \end{figure}
 
@@ -812,14 +795,13 @@ estimates with $n = 3$, not significance tests. Marginal means are 0.2426
 
 \subsection{Reliability checks}
 
-Four checks support the interpretation that the bottleneck is the frozen
-representation and the evaluation protocol, not the data pipeline:
+We checked the effect of simplifying the classifier, varying its training
+recipe and repeating runs on a different machine.
 
 \begin{enumerate}
 \item \textbf{Linear probe.} StandardScaler + logistic regression on the same
   cached features reaches validation Macro-F1 $\approx$ 0.33--0.34 and test
-  $\approx$ 0.22--0.24, essentially the same range as the trained heads; the
-  signal is limited by the frozen ImageNet representation.
+  $\approx$ 0.22--0.24, near the lower end of the trained heads' range.
 \item \textbf{5-fold subject-level CV.} On the 42 training subjects, the
   CV-best configurations improve validation Macro-F1 by $+0.061$
   (\texttt{frame\_prior}) and $+0.029$ (\texttt{gru\_prior}) over the default
@@ -838,7 +820,8 @@ representation and the evaluation protocol, not the data pipeline:
 
 \input{W15_results_section_final}
 
-\section{Visual corruption moves decision boundaries (W14)}
+\clearpage
+\section{Sensitivity to visual corruption (W14)}
 
 \begin{table}[htbp]
 \centering
@@ -859,56 +842,28 @@ CNN-GRU-Fusion & 0.268 & $+0.040$ & $-0.055$ & $+0.050$ & $+0.025$ \\
 \end{tabular}
 \end{table}
 
-The sign of the corruption effect is not a robustness signal. Low light raises
-Macro-F1 for every cell ($+0.040$ to $+0.081$), and the fixed eye mask raises it
-for all four cells; a fixed black rectangle is a detectable shortcut, not a
-natural occlusion. The per-class breakdown shows why a higher Macro-F1 can
-coexist with a worse detector: under the eye mask, alert recall falls to
-0.10--0.18 while drowsy recall rises, so the model shifts its decision boundary
-toward the majority-like classes. Motion blur is the only condition that
-consistently lowers Macro-F1 for the prior-bearing cells ($-0.038$ to
-$-0.055$). The fixed mouth mask lowers the GRU cell by $-0.072$ but raises the
-frame cell by $+0.088$: the same intervention can move different cells in
-opposite directions.
+Low light and the eye mask increased mean Macro-F1 for all four models.
+Changing only the pixels also changed the predicted class proportions.
+With the mouth mask, the plain GRU assigned 83.0\% of windows to low
+vigilance even though only 33.5\% carried that label. Under matched training
+this share fell to 26.0\%. These proportions describe predictions, not
+class recall.
 
-Matched augmentation does not turn these shifts into robustness. For the GRU
-with priors, uniform5 training removes the negative motion-blur delta
-($-0.055 \rightarrow +0.003$) and reduces the positive eye-mask delta
-($+0.050 \rightarrow +0.004$), but the clean score itself drops from 0.268 to
-0.245 and the mouth-mask delta grows from $+0.025$ to $+0.101$. The augmented
-model still predicts a large share of mouth-masked windows as drowsy. The
-honest reading is that corruption changes which class the model prefers; it does
-not reveal a latent robustness that clean training failed to use.
+For the GRU with priors, matched training changed the motion-blur difference
+from $-0.055$ to $+0.003$, but clean Macro-F1 fell from 0.268 to 0.245.
+The mouth-mask difference rose from $+0.025$ to $+0.101$. Each difference
+uses the corresponding model's own clean score. The inconsistent changes
+across conditions give little support for a general robustness gain.
 
-\section{Efficiency of the four cells}
+\textbf{Prior ablation (H2).} The ten cell-by-condition means for true
+minus mean priors ranged from $-0.0196$ to $+0.0281$. With motion blur,
+the frame and GRU differences were $+0.0281$ and $+0.0120$. With the eye
+mask, they were $-0.0162$ and $+0.0179$. Because the gate sees only $z$,
+holding the priors fixed prevents it from responding directly to image
+quality. The ablation gives no consistent evidence for H2.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{Parameter count and single-window latency on the same CUDA device
-(seed 42; batch size 1). Backbone is shared by all cells.}
-\label{tab:efficiency}
-\begin{tabular}{lrrrr}
-\toprule
-Cell & Total params & Backbone (ms) & End-to-end (ms) & Windows/s \\
-\midrule
-CNN-Frame & 1,001,251 & 3.48 & 3.93 & 254 \\
-CNN-Frame-Prior & 1,119,011 & 3.48 & 4.62 & 217 \\
-CNN-GRU & 1,215,011 & 3.48 & 5.51 & 181 \\
-CNN-GRU-Fusion & 1,246,307 & 3.48 & 4.81 & 208 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-All four cells are within 1.0--1.25 M parameters; the 927 K-parameter backbone
-dominates. The heads add 74--319 K parameters (prior injection adds 31--118 K
-over the corresponding no-prior head), and head time is 0.45--2.03 ms per
-window. The GRU is not uniformly slower than frame pooling because the measured
-head time depends on the sequence length and the CUDA kernel schedule; the
-end-to-end range is 3.9--5.5 ms per window, i.e. 181--254 windows/s. This is
-fast enough for a 5-second window arriving every 5 seconds, but it does not
-include face detection, which is the dominant cost in the real-time demo.
-
+\clearpage
+\input{W16_checkpoint_section}
 \section{Calibration and temperature scaling}
 
 \begin{table}[htbp]
@@ -930,52 +885,38 @@ RF-Prior & 0.459 & 0.551 & \textbf{0.098} & \textbf{0.672} & \textbf{1.121} \\
 \end{tabular}
 \end{table}
 
-The CNN cells are not only wrong but confidently wrong: mean confidence is
-0.83--0.92 while accuracy is 0.23--0.27, and ECE is 0.58--0.66. RF-Prior is
-much better calibrated (ECE 0.098, Brier 0.672) because its probability
-estimates are averaged over 300 trees and are not pushed to the extremes. The
-same pattern appears in the error analysis: the GRU with priors made 1,839
-errors with confidence at least 0.90, compared with 37 for RF.
+The CNN cells averaged 0.835--0.916 confidence with 0.233--0.265
+accuracy. RF had a smaller confidence gap. These are means across three
+local fits per CNN and a single fitted forest. The separate error audit
+counts individual predictions from one fit per model.
 
-Temperature scaling fixes most of the calibration gap without changing any
-prediction. Fitted on the 9-subject validation split, the temperature is
-13.2--32.2 across cells and seeds; test ECE falls from 0.54--0.71 to 0.10--0.19,
-and mean confidence falls from 0.82--0.92 to 0.39--0.41. Accuracy is unchanged,
-as expected for a monotone transform. The residual ECE is limited by the
-validation split: nine subjects are too few to fit a transferable temperature,
-so the scaled probabilities should be read as a diagnostic, not as a deployable
-confidence estimate.
+We selected one positive temperature per CNN fit on the nine validation
+subjects. Mean ECE before and after scaling was 0.602 to 0.167 (Frame),
+0.582 to 0.138 (Frame with priors), 0.658 to 0.139 (GRU) and 0.657 to
+0.167 (GRU with priors). The range across these four three-seed means
+fell from 0.582--0.658 to 0.138--0.167. Scaling preserves the class order,
+so every predicted label and the accuracy stayed the same. The remaining
+error and the small validation cohort limit use of these probabilities.
 
 \input{W16_external_section}
 
 \section{Discussion}
 
-\subsection{Why frozen ImageNet features fail}
+\subsection{What the frozen-feature comparison can establish}
 
-The linear probe and the trained heads land in the same range, which locates
-the bottleneck in the representation rather than in the head or the training
-loop. The heads are not underfit: validation Macro-F1 is 0.37--0.44, so
-optimization is working. A linear probe reaching 0.22--0.24 test means that
-even a simple read-out from the same cached features is limited to the same
-band. Alert and low-vigilant states are visually close, and ImageNet features
-are optimized for object categories, not for the fine-grained eye and mouth
-cues (EAR, MAR, blink and yawn events) that distinguish them. Subject shift
-then amplifies the error: a head trained on 42 subjects must generalize to nine
-unseen subjects with different faces, cameras, and lighting, and the frozen
-encoder cannot adapt.
+The linear probe scored approximately 0.22--0.24 Macro-F1 on new subjects,
+close to the trained heads. A richer head alone produced little improvement
+under this recipe. A comparison with fine-tuned features would be needed to
+identify the role of freezing. Label noise, camera conditions and subject
+differences remain plausible contributors.
 
-\subsection{Why within-subject saturates}
+\subsection{Why the split matters}
 
-Under the within-subject split, the same subjects and often the same videos
-contribute windows to training, validation, and test. The model can therefore
-exploit identity, recording conditions, lighting, and near-duplicate frames as
-shortcuts. The RF baseline also rises, from 0.453 to 0.816, which shows that the
-leak is a property of the protocol rather than of the CNN. Scores of
-0.997--0.998 are an upper bound on leakage, not evidence of near-perfect
-detection, and they are exactly the kind of number that a subject-dependent
-protocol reports as state of the art. This is why H1/H2 are read only on the
-subject-disjoint split and why the within result is framed as the honesty gap
-H3.
+Every person appears in both training and test under the within-subject
+protocol. Each video has only one label, so recognizing a recording may help
+even without recognizing the underlying state. Both RF and the CNN models
+improved under this protocol. The comparison establishes a large protocol
+gap but cannot measure the contribution of any one shortcut.
 
 \subsection{What survives}
 
@@ -991,18 +932,14 @@ honest reading is that representation quality dominates the fusion design at
 this scale: the choices inside the head move Macro-F1 by hundredths, while
 removing the subject overlap moves it by tenths.
 
-\subsection{Priors are not monolithic}
+\subsection{What the feature groups add}
 
-The leave-one-group-out ablation changes how the project should describe prior
-injection. Head pose is the largest contributor ($-0.0425$), followed by mouth
-($-0.0286$); removing the eye group costs only $-0.0081$, within seed noise.
-The event counts are a strong standalone signal (group-only Macro-F1 0.4132)
-but redundant once the other descriptors are present ($-0.0047$). The canonical
-drowsiness cues (EAR/PERCLOS) are therefore \emph{not} the main driver under
-subject-disjoint evaluation; head pose and mouth geometry are. This also
-explains why a prior-aware model can look better on average while its alert
-recall remains poor: the prior vector carries subject-specific posture and
-camera geometry as well as fatigue.
+Removing head pose produced the largest mean loss ($-0.0425$), followed by
+mouth geometry ($-0.0286$). Removing the six eye measurements had a smaller
+effect ($-0.0081$, paired seed SD 0.0040). The three event features scored
+0.4132 alone and cost only 0.0047 when removed. These results suggest
+overlap between groups. The pose group contains 18 of the 34 features, so
+the differences cannot establish physiological importance per feature.
 
 \subsection{Fusion is a trade-off, not a winner}
 
@@ -1012,43 +949,36 @@ and on the darkened input, but concatenation leads under Gaussian blur
 reversal is consistent across seeds for the strongest contrast, but several
 smaller gaps change sign. FiLM also adds a modulated feature vector and
 trainable parameters, so the comparison cannot attribute the difference to the
-gate alone. The defensible claim is a trade-off between clean accuracy and
-shift behaviour, not that either fusion is universally more robust.
+gate alone. The ordering depends on the visual condition.
 
 \subsection{Errors are subject-clustered and overconfident}
 
-The test errors are not spread uniformly. RF misclassified 1,798 of 3,323
-windows, but the top two subjects account for 29\% of its errors and the top
-five for 64.5\%; subject 54 alone has a 77.4\% error rate. The GRU with priors
-is worse on eight of nine subjects and makes 1,839 errors with confidence at
-least 0.90, versus 37 for RF. Across all five models, 1,007 windows are missed
-by every model, and 482 of them are alert windows (43.9\% of the alert class).
-This pattern locates the problem in cross-subject transfer, not in a single
-ambiguous boundary, and it is the second dimension of the negative result:
-the CNNs are not only less accurate, they are confidently wrong.
+On the same 3,323 windows, RF (seed 44) missed 1,798 and the locally
+retrained GRU with priors (seed 42) missed 2,489. The GRU made more errors
+for eight of nine people. Subject 54 was the exception (278 versus 301 of
+389). The GRU made 1,839 errors with confidence at least 0.90, versus 37
+for RF. All five individual fits missed 1,007 windows, including 482 of
+1,099 alert windows. These overlaps warrant a closer look at the recording
+conditions and video-level labels.
 
-\subsection{Corruption is not the current bottleneck}
+\subsection{What the visual interventions tell us}
 
-The corruption study was designed to test whether visual degradation is the
-main failure source. It is not. Low light and fixed masks can \emph{raise}
-Macro-F1 by moving the decision boundary, while alert recall falls; matched
-augmentation removes some of the shift but not the underlying subject-disjoint
-gap. The gate cannot adapt to visual quality because it observes only the
-priors, and the prior-ablation test is flat ($-0.020$ to $+0.028$). The
-practical implication is that adding more corruption types or a more elaborate
-gate would not address the bottleneck identified by the linear probe and the
-error analysis: the frozen representation and the subject shift.
+The corruption experiment measures a change in Macro-F1 across the full
+test split. The 27-window mask test measures confidence in the original
+prediction while keeping the priors intact. The second test asks whether
+location matters beyond the area removed. The eye effect was positive
+for four people and the mouth effect for two. The results cannot identify a
+facial region that consistently drives decisions. They are compatible with
+the RF ablation because removing a descriptor from a fitted feature set
+and blacking out pixels address different questions.
 
 \subsection{What the external probe adds}
 
-The NTHU probe changes the unit of evidence: a different dataset, different
-subjects, and a binary label space, but the same frozen encoder. The probe
-reaches Macro-F1 0.481 on held-out subjects, close to the UTA frame-level
-control and far from a usable detector. This is consistent with the linear-probe
-and error-analysis results: the limiting factor is the frozen representation,
-not the temporal head or UTA label noise. The four-subject mirror is too small
-to estimate a cross-dataset confidence interval tightly, so we treat this as a
-directional replication, not a benchmark.
+The four-person NTHU study shows poor drowsy recall even after the classifier
+was fitted on NTHU training participants. Label definitions and sample units
+differ from the UTA three-class study. A test of transfer would have to
+fix a source-trained classifier and specify a compatible target protocol
+before evaluation.
 
 \subsection{Threats to validity}
 
@@ -1060,13 +990,9 @@ are approximations: ECR, blink, and yawn counts are sampled from 16 frames and
 cannot resolve all short events, head pose uses approximate camera intrinsics,
 and windowing uses the nominal FPS reported by OpenCV. Adjacent 5-second windows
 are non-overlapping but still share temporal context, which the within split
-does not remove. The corruption operators are deterministic and
-fixed-parameter, not natural degradations; the randomized-occluder study is a
-stress test, not a naturalistic benchmark. The external probe is frame-level and
-uses a Kaggle mirror, so it tests the frozen representation rather than the full
-temporal pipeline. Finally, the subject-disjoint test has been inspected
-repeatedly; all post-midterm comparisons are within-analysis and should not be
-read as clean holdout estimates.
+does not remove. Deterministic perturbations and translated controls only
+approximate the variation in actual recordings. The external probe covers
+four people, so its participant bootstrap interval is descriptive.
 
 \section{Limitations}
 \label{sec:limitations}
@@ -1087,16 +1013,14 @@ read as clean holdout estimates.
   subject-level uncertainty. It is a probe of the frozen representation, not of
   the full temporal model.
 \item The corruption operators are deterministic (gamma + CLAHE, 15-pixel
-  motion blur, fixed landmark-derived masks). The randomized-occluder and
-  noise-block controls reduce the shortcut concern but remain a fixed parameter
-  family, not natural occlusion or real camera degradation.
-\item The post-midterm CNN analyses use locally retrained checkpoints whose
-  clean baseline differs from the official W13 numbers by 0.009--0.018, so only
-  within-analysis comparisons are read. The official W13 table remains the
-  main result.
-\item Temperature scaling is fitted on the 9-subject validation split and does
-  not change accuracy; Grad-CAM and occlusion sensitivity are qualitative or
-  small-$n$ (six windows each) and are not causal evidence.
+  motion blur and fixed masks). The shifted controls preserve area but still
+  introduce artificial edges.
+\item The W15 fusion and calibration analyses use locally retrained CNNs.
+  We keep their comparisons separate from the official W13 scores. The
+  timing and attribution studies use the original W13 checkpoints.
+\item Grad-CAM and occlusion cover the first accepted window per video,
+  a sample of 27 windows from nine people. Repeated seeds cannot increase
+  the number of independent subjects. The maps are descriptive.
 \item The real-time demo is a research prototype. It has not been calibrated
   for a deployment camera, and its output must not be read as a medical or
   driving-safety decision.
@@ -1113,24 +1037,22 @@ read as clean holdout estimates.
 
 \section{Conclusion}
 
-Establishing a fair evaluation changes the conclusion about model design. Under
-subject-disjoint evaluation, frozen ImageNet features with a shallow head are a
-strict negative result: RF-Prior reaches 0.453 Macro-F1, the best CNN cell 0.268,
-and CNN alert recall collapses to 0.079--0.210. The within-subject scores
-(0.816 for RF, 0.997--0.998 for the CNN cells) are a leakage upper bound, not
-deployment performance. The post-midterm work sharpens the diagnosis: head pose
-and mouth, not eye geometry, carry most of the RF signal; FiLM and
-concatenation trade clean accuracy against shift behaviour; CNN errors are
-subject-clustered and overconfident, and temperature scaling fixes calibration
-without fixing accuracy; deterministic corruption moves decision boundaries
-rather than revealing robustness; and a frame-level external probe reaches
-Macro-F1 0.481 on a four-subject NTHU-DDD mirror, so the frozen
-representation does not transfer cleanly to a second dataset. The practical
-recommendation is to treat subject identity, calibration, and per-class recall
-as first-class evaluation targets before adding model capacity. Future work
-should run the full temporal pipeline on the official NTHU-DDD videos, complete
-a fine-tuning pilot, and evaluate a quality-conditioned gate with matched
-training.
+On unseen UTA-RLDD subjects, RF-Prior scored 0.453 Macro-F1 and the
+best frozen CNN scored 0.268. All four CNNs scored 0.997--0.998 with
+subjects shared across splits. The large protocol gap makes testing on
+new people essential. Removing pose or mouth features caused the largest
+RF losses. The ranking of fusion methods depended on the input condition,
+and temperature scaling reduced calibration error without changing any
+predicted labels.
+
+Trained models took 4.12--5.73 ms per prepared GPU window and
+14.93--18.19 ms for saved-window replay. The GRU with priors produced the same
+prediction across all three seeds on 15 of 27 windows, and equal-area
+occlusions showed no consistent preference for the eyes or mouth.
+The separate NTHU frame probe scored 0.481 Macro-F1 after fitting on
+NTHU participants. A future study should evaluate the temporal pipeline
+on authorized videos, compare a fine-tuned encoder on unseen people and
+measure the full camera path.
 
 \begin{thebibliography}{16}
 \small
@@ -1199,7 +1121,7 @@ provision for scaled disagreement or partial credit. \textit{Psychological
 Bulletin}, 70(4):213--220, 1968.
 
 \bibitem{nthu2023} NTHU-DDD: NTHU Drowsy Driver Detection (Kaggle mirror,
-frame-level release). \url{https://www.kaggle.com/datasets/suyashpokle2/nthu-ddd},
+frame-level release). \url{https://www.kaggle.com/datasets/ikhlaselhamly/nthu-ddd},
 accessed 12 December 2026.
 
 \end{thebibliography}
@@ -1234,7 +1156,7 @@ python scripts/summarize_2x2.py \
   --runs experiments/within/runs.csv --metric test_macro_f1
 # 6) report figures (Figure 2 needs the external alignment-QA helper)
 python scripts/plot_figure1_architecture.py
-python scripts/plot_figure3_macro_f1.py
+python scripts/plot_figure3_macro_f1.py --final-report
 NATURE_FIGURE_SCRIPTS=/path/to/nature-figure/scripts \
   python scripts/plot_figure2_confusion.py
 \end{lstlisting}
@@ -1261,10 +1183,9 @@ Each run log row records the git commit, config SHA-256, split column, split
 hash, seed, window counts, metrics, checkpoint path, and log path. Figure
 sources and QA are documented in \path{figures/README_figures.md}.
 
-Environment: Python 3.10.22, torch 2.14.1+cu126, torchvision 0.29.1+cu126,
-RTX 4060 Laptop 8 GB; \texttt{pytest -q} $\to$ 64 passed on the integration
-branch. The W15/W16 analyses were rerun with torch 2.11.0+cu128 on an RTX 5060.
-A cross-machine
+The official environment used Python 3.10.22, torch 2.14.1+cu126,
+torchvision 0.29.1+cu126 and an RTX 4060 Laptop GPU. The trained-model
+timing study used the same GPU and torch version. A cross-machine
 reproduction of CNN-Frame used torch 2.11.0+cu128 on an RTX 5060 and produced
 test Macro-F1 0.2196 vs 0.2285 on the official environment.
 
@@ -1334,35 +1255,26 @@ Stage & Scripts & Results and figures \\
 \midrule
 W14 corruption & \path{scripts/evaluate_corruption.py}, \path{scripts/summarize_augmix.py}, \path{scripts/probe_prior_reliance.py} & \path{experiments/corruption/}, \path{figures/w14/} \\
 W15 ablations & \path{scripts/ablate_prior_groups.py}, \path{scripts/analyze_rf_errors.py}, \path{scripts/analyze_cnn_errors.py} & \path{experiments/w15/}, \path{figures/w15/} \\
-W16 efficiency & \path{scripts/efficiency_report.py} & \path{experiments/w16/efficiency/} \\
+W16 timing & \path{scripts/w16_timing.py} & \path{reports/w16/tables/timing.csv} and \path{latency_trials.csv} \\
 W16 calibration & \path{scripts/calibration_report.py}, \path{scripts/temperature_scaling.py} & \path{experiments/w16/calibration/}, \path{experiments/w16/temperature/} \\
-W16 attribution & \path{scripts/gradcam_report.py}, \path{scripts/occlusion_sensitivity.py} & \path{reports/gradcam/}, \path{experiments/w16/occlusion/} \\
+W16 attribution & \path{scripts/w16_cam.py} & \path{reports/w16/tables/} (CAM and paired masks), \path{figures/w16/} \\
+UTA controls & \path{scripts/w16_binary.py} & \path{reports/w16/tables/uta_binary_summary.csv} \\
 W16 external & \path{scripts/fetch_nthu.py}, \path{scripts/extract_nthu_features.py}, \path{scripts/nthu_external_validation.py} & \path{experiments/w16/external/}, \path{figures/w16/} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-The post-midterm code is covered by the repository test suite
-(\texttt{pytest -q}: 64 passed on the integration branch). The small result
-tables and figure source data are tracked; feature caches, checkpoints, and
-the extracted NTHU frames are not. The commands below rebuild the analyses
-from the tracked files:
-
+The tracked summaries, per-window records and figure sources support an
+offline audit. The following commands run from the project root.
 \begin{lstlisting}[language=bash]
-python scripts/summarize_calibration.py
-python scripts/summarize_w15.py
-python scripts/plot_w15_figures.py
-python scripts/plot_w16_appendix.py
-python scripts/nthu_external_validation.py
 python -m pytest -q
+python scripts/verify_final_results.py
 \end{lstlisting}
-
-\begin{sloppypar}
-The external probe requires the Kaggle NTHU-DDD mirror and the local
-\texttt{.secrets/kaggle\_token.txt}; the archive and extracted frames stay
-under \path{data/external/} and are gitignored. The frame-level probe is a
-separate result: it must not be merged into the three-class UTA table because
-the label spaces differ.
-\end{sloppypar}
+The timing and attribution metadata record the checkpoint filenames and
+SHA-256 digests. Repeating inference requires the original weights and
+local inputs. See \path{reports/w16/README.md} for commands that write to
+a separate directory. The NTHU frame experiment used the 814 MB mirror
+\cite{nthu2023}. The official video protocol still requires authorized
+source videos and annotations.
 
 \end{document}

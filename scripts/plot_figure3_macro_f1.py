@@ -139,13 +139,20 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--source-dir",
         type=Path,
-        default=ROOT / "figures" / "source_data",
+        default=None,
     )
+    parser.add_argument("--final-report", action="store_true",
+                        help="Label the protocol contrast for the final report, leaving the midterm plot intact.")
     return parser.parse_args()
 
 
 def main() -> int:
     args = _parse_args()
+    if args.final_report:
+        args.output_base = ROOT / "figures" / "w16" / "W16_protocol_gap"
+    if args.source_dir is None:
+        args.source_dir = args.output_base.parent if args.final_report else ROOT / "figures" / "source_data"
+    within_label = "Within-subject (shared people)" if args.final_report else "Within-subject (upper bound)"
 
     disjoint: list[dict] = []
     within: list[dict] = []
@@ -234,7 +241,7 @@ def main() -> int:
         linewidth=0.6,
         yerr=within_sds,
         error_kw=error_kw,
-        label="Within-subject (upper bound)",
+        label=within_label,
         zorder=2,
     )
 
@@ -244,7 +251,7 @@ def main() -> int:
         ax.text(
             x[index],
             top + 0.025,
-            f"Δ +{delta:.2f}",
+            f"Δ +{delta:.3f}" if args.final_report else f"Δ +{delta:.2f}",
             ha="center",
             va="bottom",
             fontsize=6.5,
@@ -278,7 +285,7 @@ def main() -> int:
             facecolor=PALETTE["blue_soft"],
             edgecolor=PALETTE["neutral_dark"],
             linewidth=0.6,
-            label="Within-subject (upper bound)",
+            label=within_label,
         ),
         Line2D(
             [0],
@@ -300,7 +307,7 @@ def main() -> int:
         columnspacing=1.0,
     )
 
-    saved = save_figure(fig, _resolve(args.output_base), formats=FORMATS, dpi=DPI)
+    saved = save_figure(fig, _resolve(args.output_base), formats=("pdf", "png") if args.final_report else FORMATS, dpi=DPI)
     print("model means (subject-disjoint -> within):")
     for display, _, _ in MODELS:
         print(

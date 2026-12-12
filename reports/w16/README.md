@@ -2,11 +2,13 @@
 
 [三页报告](W16_report.pdf) · [离线网页版](W16_report.html) · [NTHU 数据交接](NTHU.md)
 
+三页简报记录本机实验，早于队友的 NTHU 帧级探针。[最终报告](../../latex/W18_final_report.pdf)与[本次复核记录](../../W16_交付说明_20261212.md)已纳入双方结果。
+
 ## 验收进度
 
 | 工作 | 状态与结论 | 核查入口 |
 |---|---|---|
-| NTHU-DDD 二分类 | 等待获授权视频和逐帧标注，尚无外部成绩。已完成导入脚本和 UTA 内部二分类对照 | [数据要求](NTHU.md) · [内部对照](tables/uta_binary_summary.csv) · [逐种子结果](tables/uta_binary_seeds.csv) |
+| NTHU-DDD 二分类 | 已完成[4 人帧级探针](../../W16_外部验证_20261212.md)，合并预测的 Macro-F1 为 0.481。官方视频和逐帧标注仍缺 | [数据要求](NTHU.md) · [内部对照](tables/uta_binary_summary.csv) · [逐种子结果](tables/uta_binary_seeds.csv) |
 | 参数、吞吐量与延迟 | 四组正式权重均已加载。RTX 4060 Laptop 模型前向 4.12–5.73 ms，CPU 18.65–20.55 ms。未测摄像头端到端帧率 | [计时汇总](tables/timing.csv) · [1,296 次记录](tables/latency_trials.csv) · [设备与权重](tables/timing_meta.json) · [单独重跑关键点](tables/landmark_replay.csv) |
 | Grad-CAM | 27 个窗口 × 3 个种子，每窗 16 张 5×5 热图。81 组结果通过预测一致性检查 | [逐窗记录](tables/cam_windows.csv) · [聚合热图](../../figures/w16/W16_cam_grid.pdf) · [遮挡对照](../../figures/w16/W16_mask_controls.pdf) |
 | 遮挡复核 | 眼部平均额外降幅 +3.19 个百分点，嘴部 −7.43 个百分点。均未表现出稳定的跨人方向 | [972 次遮挡](tables/mask_trials.csv) · [逐窗配对](tables/mask_pairs.csv) · [按人汇总](tables/mask_subjects.csv) |
@@ -38,4 +40,4 @@ python scripts/w16_timing.py --devices cuda cpu --output-dir experiments/w16/rec
 python scripts/w16_cam.py --device cpu --local-overlays --out experiments/w16/recheck/tables
 ```
 
-含原始人脸的叠加示例仅在本机生成。Git 集成包中 W16 新增内容只包含汇总图、热图数组、数值记录和代码。
+含原始人脸的叠加示例仅在本机生成。本次热图实验只提交聚合图、数组、数值记录及代码。队友原有答辩演示片段单独保存在 reports/defense/。
