@@ -1,0 +1,5 @@
+cell,seed,checkpoint,device,backbone_params,head_params,total_params,backbone_ms_per_window,head_ms_per_window,e2e_ms_per_window,windows_per_second
+frame,42,F:\2026-2027大三\深度学习\项目\experiments\w14\clean\checkpoints\20261203T090148962484Z_frame_seed42.pt,cuda,927008,74243,1001251,3.484,0.449,3.933,254.26
+frame_prior,42,F:\2026-2027大三\深度学习\项目\experiments\w14\clean\checkpoints\20261203T090443402216Z_frame_prior_seed42.pt,cuda,927008,192003,1119011,3.484,1.134,4.618,216.54
+gru,42,F:\2026-2027大三\深度学习\项目\experiments\w14\clean\checkpoints\20261203T090712223149Z_gru_seed42.pt,cuda,927008,288003,1215011,3.484,2.027,5.512,181.44
+gru_prior,42,F:\2026-2027大三\深度学习\项目\experiments\w14\clean\checkpoints\20261203T090930595419Z_gru_prior_seed42.pt,cuda,927008,319299,1246307,3.484,1.329,4.813,207.77

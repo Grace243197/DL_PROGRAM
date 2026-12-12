@@ -1,0 +1,27 @@
+{
+  "n_test_windows": 3323,
+  "n_correct": 1525,
+  "n_errors": 1798,
+  "accuracy": 0.458922660246765,
+  "errors_by_pair": {
+    "alert->drowsy": 397,
+    "low_vigilant->drowsy": 378,
+    "low_vigilant->alert": 348,
+    "drowsy->alert": 334,
+    "alert->low_vigilant": 193,
+    "drowsy->low_vigilant": 148
+  },
+  "errors_by_subject": {
+    "54": 301,
+    "09": 228,
+    "10": 227,
+    "44": 202,
+    "07": 201,
+    "52": 188,
+    "51": 174,
+    "39": 147,
+    "27": 130
+  },
+  "top_error_confidence_mean": 0.9126853004002504,
+  "joblib": "F:\\2026-2027大三\\深度学习\\项目\\results\\rf_prior_full_20261107T132621Z.joblib"
+}

@@ -53,6 +53,30 @@ def test_frame_classifier_concat_ablation() -> None:
     assert output.gate is None
 
 
+def test_frame_classifier_film_quality_gate_uses_visual_quality() -> None:
+    features, mask, priors = _window_batch()
+    torch.manual_seed(0)
+    model = FrameClassifier(use_prior=True, fusion="film_quality").eval()
+    with torch.no_grad():
+        clean = model(features, mask, priors)
+        degraded = model(features * 3.0, mask, priors)
+    assert clean.logits.shape == (2, 3)
+    assert clean.gate is not None and clean.gate.shape == (2, 576)
+    assert not torch.allclose(clean.gate, degraded.gate)
+
+
+def test_gru_classifier_film_quality_gate_uses_visual_quality() -> None:
+    features, mask, priors = _window_batch()
+    torch.manual_seed(0)
+    model = GRUClassifier(use_prior=True, fusion="film_quality").eval()
+    with torch.no_grad():
+        clean = model(features, mask, priors)
+        degraded = model(features * 3.0, mask, priors)
+    assert clean.logits.shape == (2, 3)
+    assert clean.gate is not None and clean.gate.shape == (2, 128)
+    assert not torch.allclose(clean.gate, degraded.gate)
+
+
 def test_gru_classifier_handles_missing_frames() -> None:
     features, mask, priors = _window_batch()
     mask[0, [0, 3, 7, 11]] = False
