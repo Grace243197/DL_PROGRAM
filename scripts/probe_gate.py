@@ -122,9 +122,12 @@ def _probe_one(
     gate_gt_half = 0
     window_means = []
     window_stds = []
-    correct_means = []
-    incorrect_means = []
-    class_means: dict[int, list[float]] = {0: [], 1: [], 2: []}
+    correct_sum = 0.0
+    correct_count = 0
+    incorrect_sum = 0.0
+    incorrect_count = 0
+    class_sum = {0: 0.0, 1: 0.0, 2: 0.0}
+    class_count = {0: 0, 1: 0, 2: 0}
 
     for inputs, valid_mask, priors, labels, _index in loader:
         inputs = inputs.to(device, non_blocking=True)
@@ -148,13 +151,16 @@ def _probe_one(
         window_stds.append(stds.cpu().numpy())
         correct = predictions == labels
         if bool(correct.any()):
-            correct_means.append(float(means[correct].mean().item()))
+            correct_sum += float(means[correct].sum().item())
+            correct_count += int(correct.sum().item())
         if bool((~correct).any()):
-            incorrect_means.append(float(means[~correct].mean().item()))
+            incorrect_sum += float(means[~correct].sum().item())
+            incorrect_count += int((~correct).sum().item())
         for class_index in (0, 1, 2):
             selected = labels == class_index
             if bool(selected.any()):
-                class_means[class_index].append(float(means[selected].mean().item()))
+                class_sum[class_index] += float(means[selected].sum().item())
+                class_count[class_index] += int(selected.sum().item())
 
     window_means_array = np.concatenate(window_means)
     window_stds_array = np.concatenate(window_stds)
@@ -168,11 +174,11 @@ def _probe_one(
         "window_gate_mean": float(window_means_array.mean()),
         "window_gate_sd": float(window_means_array.std()),
         "window_gate_std_mean": float(window_stds_array.mean()),
-        "gate_correct": float(np.mean(correct_means)) if correct_means else float("nan"),
-        "gate_incorrect": float(np.mean(incorrect_means)) if incorrect_means else float("nan"),
-        "gate_alert": float(np.mean(class_means[0])) if class_means[0] else float("nan"),
-        "gate_low_vigilant": float(np.mean(class_means[1])) if class_means[1] else float("nan"),
-        "gate_drowsy": float(np.mean(class_means[2])) if class_means[2] else float("nan"),
+        "gate_correct": correct_sum / correct_count if correct_count else float("nan"),
+        "gate_incorrect": incorrect_sum / incorrect_count if incorrect_count else float("nan"),
+        "gate_alert": class_sum[0] / class_count[0] if class_count[0] else float("nan"),
+        "gate_low_vigilant": class_sum[1] / class_count[1] if class_count[1] else float("nan"),
+        "gate_drowsy": class_sum[2] / class_count[2] if class_count[2] else float("nan"),
     }
     return result
 

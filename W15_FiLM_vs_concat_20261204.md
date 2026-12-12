@@ -7,6 +7,13 @@
 > 结果：`experiments/w15/concat/runs.csv`、
 > `experiments/w15/concat/corruption_eval.csv`；
 > FiLM 行来自 `experiments/w14/corruption_eval.csv`。
+>
+> **注意**：这里的 4 个 fixed-corruption cache 由旧版
+> `extract_corruption_cache.py` 生成（low_light = ×0.35、Gaussian blur、
+> 矩形黑带），与 `src/data/corruptions.py` 的 W14 canonical 语义
+> （gamma+CLAHE、15 px motion blur、椭圆）不同。两者 cache 目录同名，
+> 不要用新版 `extract_features.py --corruption` 覆盖旧 cache；
+> `build_augmix_cache.py` 已拒绝未带 `corruption_impl` 的旧 cache。
 
 ---
 

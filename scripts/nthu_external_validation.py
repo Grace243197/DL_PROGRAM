@@ -45,6 +45,17 @@ def load_nthu(directory: Path) -> tuple[np.ndarray, pd.DataFrame]:
     index = pd.read_csv(directory / "index.csv", dtype={"subject": str})
     if len(index) != len(features):
         raise SystemExit(f"feature/index mismatch: {len(features)} vs {len(index)}")
+    valid_path = directory / "valid.npy"
+    if not valid_path.exists():
+        raise SystemExit(f"missing {valid_path}; rerun extract_nthu_features.py")
+    valid = np.load(valid_path).astype(bool)
+    if len(valid) != len(index):
+        raise SystemExit(f"valid/index mismatch: {len(valid)} vs {len(index)}")
+    if not valid.all():
+        dropped = int((~valid).sum())
+        print(f"NTHU: dropping {dropped} frames without a detected face")
+        features = features[valid]
+        index = index.loc[valid].reset_index(drop=True)
     return features, index
 
 

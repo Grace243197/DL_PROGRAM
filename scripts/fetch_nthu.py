@@ -23,6 +23,10 @@ ROOT = Path(__file__).resolve().parents[1]
 PRINT_LOCK = threading.Lock()
 
 
+class RangeIgnored(RuntimeError):
+    """Raised when the server answers 200 instead of a partial 206."""
+
+
 def token() -> str:
     value = os.environ.get("KAGGLE_API_TOKEN", "").strip()
     if not value:
@@ -82,9 +86,7 @@ def fetch_range(s: requests.Session, url: str, start: int, end: int, target: Pat
                     if not content_range.startswith(f"bytes {start + existing}-"):
                         raise RuntimeError(f"bad range {content_range}")
                 elif r.status_code == 200:
-                    # Server ignored Range: restart this chunk from zero.
-                    existing = 0
-                    target.unlink(missing_ok=True)
+                    raise RangeIgnored()
                 else:
                     raise RuntimeError(f"HTTP {r.status_code}")
                 mode = "ab" if existing else "wb"
@@ -102,10 +104,27 @@ def fetch_range(s: requests.Session, url: str, start: int, end: int, target: Pat
                                           f"{progress['total'] / 1024 ** 3:.2f} GiB", flush=True)
             if target.stat().st_size >= expected:
                 return
+        except RangeIgnored:
+            raise
         except (requests.RequestException, OSError, RuntimeError) as error:
             if attempt == 20:
                 raise SystemExit(f"chunk failed: {error}")
             time.sleep(min(120, 3 * 2 ** attempt))
+
+
+def download_single(s: requests.Session, url: str, target: Path) -> Path:
+    """Fallback for servers that ignore Range: one streamed download."""
+    partial = target.with_suffix(target.suffix + ".part")
+    with s.get(url, stream=True, timeout=(20, 300)) as response:
+        response.raise_for_status()
+        with partial.open("wb") as output:
+            for chunk in response.iter_content(4 * 1024 * 1024):
+                if chunk:
+                    output.write(chunk)
+            output.flush()
+            os.fsync(output.fileno())
+    os.replace(partial, target)
+    return target
 
 
 def download(ref: str, target: Path, workers: int) -> Path:
@@ -126,11 +145,18 @@ def download(ref: str, target: Path, workers: int) -> Path:
     progress = {"done": 0, "total": total, "next_print": 256 * 1024 * 1024}
     lock = threading.Lock()
     parts = [chunk_dir / f"{index:02d}.part" for index, _, _ in ranges]
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        futures = [pool.submit(fetch_range, s, url, start, end, part, progress, lock)
-                   for (_, start, end), part in zip(ranges, parts)]
-        for future in as_completed(futures):
-            future.result()
+    try:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(fetch_range, s, url, start, end, part, progress, lock)
+                       for (_, start, end), part in zip(ranges, parts)]
+            for future in as_completed(futures):
+                future.result()
+    except RangeIgnored:
+        print("server ignored Range; falling back to a single stream", flush=True)
+        for part in parts:
+            part.unlink(missing_ok=True)
+        chunk_dir.rmdir()
+        return download_single(s, url, target)
     temporary = target.with_suffix(target.suffix + ".part")
     with temporary.open("wb") as output:
         for part in parts:

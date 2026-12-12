@@ -55,7 +55,7 @@ def _load(path: Path, device: torch.device):
         np.asarray(state["mean"], dtype=np.float32),
         np.asarray(state["std"], dtype=np.float32),
     )
-    backbone = MobileNetV3FeatureExtractor(pretrained=True, freeze=True).to(device).eval()
+    backbone = MobileNetV3FeatureExtractor(pretrained=bool(checkpoint.get("model_config", {}).get("pretrained", True)), freeze=True).to(device).eval()
     return checkpoint, model, backbone, normalizer, use_prior, device
 
 

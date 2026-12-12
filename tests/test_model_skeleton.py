@@ -77,6 +77,17 @@ def test_gru_classifier_film_quality_gate_uses_visual_quality() -> None:
     assert not torch.allclose(clean.gate, degraded.gate)
 
 
+def test_visual_quality_ignores_invalid_frames() -> None:
+    from src.model.heads import visual_quality
+
+    features, mask, _ = _window_batch()
+    baseline = visual_quality(features, mask)
+    altered = features.clone()
+    altered[~mask] = 1e6
+    assert torch.isfinite(baseline).all()
+    assert torch.allclose(baseline, visual_quality(altered, mask))
+
+
 def test_gru_classifier_handles_missing_frames() -> None:
     features, mask, priors = _window_batch()
     mask[0, [0, 3, 7, 11]] = False

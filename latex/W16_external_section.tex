@@ -4,7 +4,7 @@
 The NTHU-DDD Kaggle mirror \cite{nthu2023} provides labelled frames rather than
 videos, so this probe is \emph{frame-level} and binary (alert vs drowsy). The
 mirror contains four subjects and 18,000 frames (9,000 drowsy, 9,000
-not-drowsy mapped to alert).
+not-drowsy mapped to alert); 174 frames without a detected face are dropped, leaving 17,826 analysed frames.
 We evaluate leave-one-subject-out: the probe is fitted on three subjects and
 tested on the fourth, repeated four times. Faces are cropped with the same
 MediaPipe pipeline and encoded by the same frozen MobileNetV3-Small. The probe
@@ -26,7 +26,7 @@ bootstrap 95\% CI (1,000 draws).}
 \toprule
 Data / control & Macro-F1 & AUC & Bal. acc. & Alert rec. & Drowsy rec. \\
 \midrule
-NTHU-DDD (frame) & 0.480 & 0.540 & 0.531 & 0.844 & 0.218 \\
+NTHU-DDD (frame) & 0.481 & 0.540 & 0.530 & 0.835 & 0.225 \\
 UTA low$\to$alert & 0.468 & 0.501 & 0.470 & 0.686 & 0.254 \\
 UTA low$\to$drowsy & 0.438 & 0.473 & 0.442 & 0.201 & 0.683 \\
 \bottomrule
@@ -42,12 +42,12 @@ result; the error bar is the subject-level bootstrap 95\% CI.}
 \label{fig:external}
 \end{figure}
 
-On NTHU-DDD the probe reaches a pooled Macro-F1 of 0.480 (subject
-bootstrap 95\% CI 0.405--0.545), AUC 0.540, and
-balanced accuracy 0.531; the four leave-one-subject-out folds have mean
-Macro-F1 0.470 $\pm$ 0.064. The in-domain UTA
+On NTHU-DDD the probe reaches a pooled Macro-F1 of 0.481 (subject
+bootstrap 95\% CI 0.410--0.535), AUC 0.540, and
+balanced accuracy 0.530; the four leave-one-subject-out folds have mean
+Macro-F1 0.469 $\pm$ 0.057. The in-domain UTA
 controls reach 0.468 (low$\to$alert) and 0.438
-(low$\to$drowsy). This is close to the binary chance level and essentially the same as the UTA frame-level controls (0.438--0.468): the frozen representation does not transfer cleanly to a second dataset. The probe is also strongly biased toward alert (84.4\% alert recall versus 21.8\% drowsy recall), so the pooled Macro-F1 flatters a detector that misses most drowsy frames.
+(low$\to$drowsy). This is close to the binary chance level and essentially the same as the UTA frame-level controls (0.438--0.468): the frozen representation does not transfer cleanly to a second dataset. The probe is also strongly biased toward alert (83.5\% alert recall versus 22.5\% drowsy recall), so the pooled Macro-F1 flatters a detector that misses most drowsy frames.
 
 This result must be read separately from the three-class UTA table. The probe
 is fitted on each dataset's own training subjects, the NTHU label space has no

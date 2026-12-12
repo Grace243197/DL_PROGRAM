@@ -84,6 +84,16 @@ def _check_alignment(clean_cache: Path, conditions: list[str]) -> None:
         if condition == "original":
             continue
         cache = _condition_cache(clean_cache, condition)
+        meta = read_json(cache / "meta.json")
+        if meta.get("corruption") != condition:
+            raise SystemExit(
+                f"{cache}: meta corruption={meta.get('corruption')!r}, expected {condition!r}"
+            )
+        if meta.get("corruption_impl") != "src.data.corruptions":
+            raise SystemExit(
+                f"{cache}: legacy or unversioned corruption cache; regenerate it with "
+                f"scripts/extract_features.py --corruption {condition}"
+            )
         other = pd.read_csv(cache / "index.csv", dtype={"subject_id": str})
         if not index.equals(other):
             raise SystemExit(f"{cache}: index.csv differs from the clean cache")
@@ -155,6 +165,12 @@ def main() -> int:
             chunk = rows[start:start + CHUNK_ROWS]
             destination[chunk] = source[chunk]
         print(f"copied {rows.size} rows from {condition}")
+    if "original" not in conditions:
+        rows = np.flatnonzero(assignment == "original")
+        for start in range(0, rows.size, CHUNK_ROWS):
+            chunk = rows[start:start + CHUNK_ROWS]
+            destination[chunk] = clean_features[chunk]
+        print(f"copied {rows.size} clean rows (original not in mix)")
     destination.flush()
     del destination
 

@@ -7,6 +7,11 @@
 > 评测：clean + 4 个 fixed-corruption cache。
 > 结果：`experiments/w15/film_quality/runs.csv`、
 > `experiments/w15/film_quality/corruption_eval.csv`、`.../gate/*.json`。
+>
+> **2026-12-12 修正**：`visual_quality` 的 `temporal_std` 原先对全部 16 帧
+> 计算、未使用 `valid_mask`，检出失败帧会造成虚假的 std 尖峰。代码已改为
+> masked variance；下表是修正前训练的结果，保留为历史负结果，未重训。
+> `film_quality` 的结论（gate 仍不随视觉退化而改变）不依赖这个数值细节。
 
 ---
 

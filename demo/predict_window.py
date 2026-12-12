@@ -54,7 +54,7 @@ def main() -> int:
                         temporal=temporal, use_prior=use_prior)
     model.load_state_dict(checkpoint["model_state"])
     model.to(device).eval()
-    backbone = MobileNetV3FeatureExtractor(pretrained=True, freeze=True).to(device).eval()
+    backbone = MobileNetV3FeatureExtractor(pretrained=bool(checkpoint.get("model_config", {}).get("pretrained", True)), freeze=True).to(device).eval()
 
     state = checkpoint["normalizer"]
     normalizer = PriorNormalizer(

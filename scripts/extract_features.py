@@ -111,7 +111,8 @@ def main() -> int:
 
     output_dir = Path(args.output_dir)
     default_output_dir = ROOT / "features" / "mobilenet_v3_small_16x576"
-    if args.corruption != "original" and output_dir == default_output_dir:
+    if (args.corruption != "original"
+            and output_dir.resolve() == default_output_dir.resolve()):
         output_dir = output_dir.with_name(
             f"{output_dir.name}_{args.corruption}"
         )
@@ -210,6 +211,7 @@ def main() -> int:
         "freeze_backbone": True,
         "corruption": args.corruption,
         "corruption_params": corruption_params or {},
+        "corruption_impl": "src.data.corruptions",
         "priors_source": "clean manifest (visual corruption only)",
         "prior_columns": list(columns),
         "image_normalization": {

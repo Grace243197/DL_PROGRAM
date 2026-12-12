@@ -75,7 +75,7 @@ def _load_checkpoint(path: Path, device: torch.device):
     )
     if tuple(PRIOR_ORDER) != normalizer.columns:
         raise SystemExit("prior order mismatch with checkpoint normalizer")
-    backbone = MobileNetV3FeatureExtractor(pretrained=True, freeze=True).to(device).eval()
+    backbone = MobileNetV3FeatureExtractor(pretrained=bool(checkpoint.get("model_config", {}).get("pretrained", True)), freeze=True).to(device).eval()
     return checkpoint, model, backbone, normalizer, use_prior, device
 
 

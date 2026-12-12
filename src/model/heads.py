@@ -74,7 +74,13 @@ def visual_quality(
     _check_window_inputs(frame_features, valid_mask)
     pooled = masked_mean(frame_features, valid_mask)
     norm = torch.log1p(pooled.norm(dim=-1, keepdim=True))
-    temporal_std = frame_features.std(dim=1).mean(dim=-1, keepdim=True)
+    weights = valid_mask.unsqueeze(-1).to(frame_features.dtype)
+    count = weights.sum(dim=1).clamp_min(1.0)
+    mean = (frame_features * weights).sum(dim=1) / count
+    centered = (frame_features - mean.unsqueeze(1)).square()
+    variance = (centered * weights).sum(dim=1) / count
+    temporal_std = variance.clamp_min(0.0).sqrt().mean(dim=-1, keepdim=True)
+    temporal_std = torch.where(count >= 2, temporal_std, torch.zeros_like(temporal_std))
     return torch.cat([norm, temporal_std], dim=-1)
 
 
