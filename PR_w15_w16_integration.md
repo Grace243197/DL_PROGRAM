@@ -1,7 +1,9 @@
 # PR: W14/W15 integration + W16 external validation, final report, defense deck
 
 > Base: `main`  ·  Head: `w16-final` (based on `w15-integration`, which contains PR #8)
-> Status: ready for review, not pushed by the agent
+> Status: ready for review. The local `main` has been fast-forwarded to the
+> final commit; this machine has no GitHub token, so nothing was pushed.
+> Either push `main` directly, or push `w16-final` and open this PR.
 
 ## What this brings together
 
