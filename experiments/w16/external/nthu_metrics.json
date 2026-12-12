@@ -1,0 +1,175 @@
+{
+  "nthu": {
+    "n": 18000,
+    "macro_f1": 0.4803901939605284,
+    "accuracy": 0.5312777777777777,
+    "balanced_accuracy": 0.5312777777777777,
+    "recall_alert": 0.8442222222222222,
+    "recall_drowsy": 0.21833333333333332,
+    "auc": 0.539617037037037,
+    "confusion": [
+      [
+        7598,
+        1402
+      ],
+      [
+        7035,
+        1965
+      ]
+    ],
+    "predicted_positive_rate": 0.18705555555555556,
+    "macro_f1_mean_fold": 0.4703105692481536,
+    "macro_f1_sd_fold": 0.06399182779329693,
+    "macro_f1_ci": {
+      "low": 0.4051537123894339,
+      "high": 0.545040096406347,
+      "rounds": 1000
+    },
+    "folds": [
+      {
+        "n": 5213,
+        "macro_f1": 0.459264280080765,
+        "accuracy": 0.5549587569537694,
+        "balanced_accuracy": 0.5338337096193709,
+        "recall_alert": 0.9257371678194394,
+        "recall_drowsy": 0.14193025141930252,
+        "auc": 0.5471207844227913,
+        "confusion": [
+          [
+            2543,
+            204
+          ],
+          [
+            2116,
+            350
+          ]
+        ],
+        "predicted_positive_rate": 0.10627277958948782,
+        "C": 3.0,
+        "test_subject": "001",
+        "test_frames": 5213
+      },
+      {
+        "n": 4992,
+        "macro_f1": 0.5431832415999293,
+        "accuracy": 0.5450721153846154,
+        "balanced_accuracy": 0.5467191790721202,
+        "recall_alert": 0.6228501228501229,
+        "recall_drowsy": 0.47058823529411764,
+        "auc": 0.5472118642706878,
+        "confusion": [
+          [
+            1521,
+            921
+          ],
+          [
+            1350,
+            1200
+          ]
+        ],
+        "predicted_positive_rate": 0.4248798076923077,
+        "C": 3.0,
+        "test_subject": "002",
+        "test_frames": 4992
+      },
+      {
+        "n": 5953,
+        "macro_f1": 0.3896924263729603,
+        "accuracy": 0.47992608768688055,
+        "balanced_accuracy": 0.5252556875097262,
+        "recall_alert": 0.9640314724615962,
+        "recall_drowsy": 0.08647990255785627,
+        "auc": 0.5473091488005243,
+        "confusion": [
+          [
+            2573,
+            96
+          ],
+          [
+            3000,
+            284
+          ]
+        ],
+        "predicted_positive_rate": 0.06383336133042164,
+        "C": 3.0,
+        "test_subject": "005",
+        "test_frames": 5953
+      },
+      {
+        "n": 1842,
+        "macro_f1": 0.48910232893896,
+        "accuracy": 0.5928338762214984,
+        "balanced_accuracy": 0.5143244933700275,
+        "recall_alert": 0.841506129597198,
+        "recall_drowsy": 0.18714285714285714,
+        "auc": 0.5736189642231674,
+        "confusion": [
+          [
+            961,
+            181
+          ],
+          [
+            569,
+            131
+          ]
+        ],
+        "predicted_positive_rate": 0.16938110749185667,
+        "C": 0.03,
+        "test_subject": "006",
+        "test_frames": 1842
+      }
+    ]
+  },
+  "uta": [
+    {
+      "n": 3323,
+      "macro_f1": 0.46815472314756085,
+      "accuracy": 0.5413782726452001,
+      "balanced_accuracy": 0.4700794994940276,
+      "recall_alert": 0.6856625961103573,
+      "recall_drowsy": 0.25449640287769787,
+      "auc": 0.5011264394183432,
+      "confusion": [
+        [
+          1516,
+          695
+        ],
+        [
+          829,
+          283
+        ]
+      ],
+      "predicted_positive_rate": 0.29431236834185975,
+      "dataset": "UTA-RLDD",
+      "mapping": "low_as_alert",
+      "C": 1.0,
+      "train_frames": 15609,
+      "test_frames": 3323
+    },
+    {
+      "n": 3323,
+      "macro_f1": 0.4378525304500923,
+      "accuracy": 0.5236232320192598,
+      "balanced_accuracy": 0.4420477494255733,
+      "recall_alert": 0.2010919017288444,
+      "recall_drowsy": 0.6830035971223022,
+      "auc": 0.4734892249985271,
+      "confusion": [
+        [
+          221,
+          878
+        ],
+        [
+          705,
+          1519
+        ]
+      ],
+      "predicted_positive_rate": 0.721336142040325,
+      "dataset": "UTA-RLDD",
+      "mapping": "low_as_drowsy",
+      "C": 3.0,
+      "train_frames": 15609,
+      "test_frames": 3323
+    }
+  ]
+}

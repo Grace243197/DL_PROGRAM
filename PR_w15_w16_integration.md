@@ -13,7 +13,10 @@
    conditions, RF/CNN error analysis, calibration, the seven-page W15 report,
    the offline case explorer, and the defense notes.
 3. **W16** — efficiency, temperature scaling, Grad-CAM, occlusion sensitivity,
-   and a frame-level subject-disjoint NTHU-DDD external probe.
+   and a frame-level subject-disjoint NTHU-DDD external probe. The probe uses a
+   four-subject Kaggle mirror and reaches Macro-F1 0.480 (subject bootstrap 95%
+   CI 0.405–0.545), close to the UTA frame-level control; it is reported
+   separately from the three-class table.
 4. **Final deliverables** — `latex/W18_final_report.tex` (full draft),
    `reports/defense/SET4750G_final_defense.pptx` (14 slides, speaker notes),
    its PDF, and a synthetic demo clip plus overlay recording.

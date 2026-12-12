@@ -120,6 +120,6 @@ GRU + priors &10&46& Drowsy & Alert &0.999895\\
 \subsection{Calibration across all windows}
 Ten-bin expected calibration error (ECE) weights each bin's absolute confidence--accuracy gap by its share of windows. The multiclass Brier score averages the summed squared probability errors. The GRU with priors averaged 91.4\% confidence against 25.7\% accuracy (ECE 0.657). RF averaged 55.1\% confidence against 45.9\% accuracy (ECE 0.098). The handpicked examples above do not enter these statistics separately.
 
-\subsection{Conclusion and limitations}
+\subsection{Interim summary}
 The largest RF losses came from removing pose and mouth features. The direction of the fusion effect depended on the input. The nine held-out subjects, correlated windows, video-level labels and fixed visual interventions limit generalization. Before using a confidence threshold, we would need independent subjects, verification of ambiguous labels and calibration on a separate validation set.
 \source{Evidence \enspace cases.csv includes 30 traceable examples. calibration\_summary.csv aggregates 13 fitted models.}

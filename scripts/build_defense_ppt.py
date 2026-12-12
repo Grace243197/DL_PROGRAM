@@ -388,6 +388,7 @@ def build() -> Path:
     bullets(s, 7.20, 2.30, 5.05, 3.3, [
         ("Adaptive gate H2: gate is prior-only; prior swap is flat", 0),
         ("Corruption robustness: score gains are boundary shifts", 0),
+        ("Cross-dataset transfer: NTHU frame-level Macro-F1 0.480 (AUC 0.540)", 0),
         ("“CNN is deployable”: alert recall and calibration fail", 0),
         ("A single 99% number as evidence of fatigue understanding", 0),
     ], size=14, gap=9)

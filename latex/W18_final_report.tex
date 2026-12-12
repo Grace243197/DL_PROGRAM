@@ -98,10 +98,12 @@ Gaussian blur, and the implemented gate depends on the priors only, so it cannot
 adapt to visual degradation; H2 is therefore tested by prior ablation and is not
 supported (prior swap $\Delta$ $-0.020$ to $+0.028$). Fourth, CNN errors are
 subject-clustered and badly calibrated (ECE 0.58--0.66 vs 0.098 for RF);
-temperature scaling reduces ECE to 0.10--0.19 without changing accuracy. We
-report the negative result, the per-class failure mode (alert recall
-0.079--0.210), a frame-level external probe on NTHU-DDD, and the protocol
-lessons rather than a new state-of-the-art number.
+temperature scaling reduces ECE to 0.10--0.19 without changing accuracy. A
+frame-level probe on a four-subject NTHU-DDD mirror reaches Macro-F1
+0.480, consistent with a representation bottleneck rather than a
+temporal-head failure. We report the negative result, the per-class failure
+mode (alert recall 0.079--0.210), the external probe, and the protocol lessons
+rather than a new state-of-the-art number.
 \end{abstract}
 
 \section{Introduction}
@@ -1037,6 +1039,17 @@ practical implication is that adding more corruption types or a more elaborate
 gate would not address the bottleneck identified by the linear probe and the
 error analysis: the frozen representation and the subject shift.
 
+\subsection{What the external probe adds}
+
+The NTHU probe changes the unit of evidence: a different dataset, different
+subjects, and a binary label space, but the same frozen encoder. The probe
+reaches Macro-F1 0.480 on held-out subjects, close to the UTA frame-level
+control and far from a usable detector. This is consistent with the linear-probe
+and error-analysis results: the limiting factor is the frozen representation,
+not the temporal head or UTA label noise. The four-subject mirror is too small
+to estimate a cross-dataset confidence interval tightly, so we treat this as a
+directional replication, not a benchmark.
+
 \subsection{Threats to validity}
 
 The subject-disjoint test has been evaluated repeatedly, so it is exploratory.
@@ -1110,8 +1123,9 @@ and mouth, not eye geometry, carry most of the RF signal; FiLM and
 concatenation trade clean accuracy against shift behaviour; CNN errors are
 subject-clustered and overconfident, and temperature scaling fixes calibration
 without fixing accuracy; deterministic corruption moves decision boundaries
-rather than revealing robustness; and a frame-level external probe tests whether
-the frozen representation transfers beyond UTA-RLDD. The practical
+rather than revealing robustness; and a frame-level external probe reaches
+Macro-F1 0.480 on a four-subject NTHU-DDD mirror, so the frozen
+representation does not transfer cleanly to a second dataset. The practical
 recommendation is to treat subject identity, calibration, and per-class recall
 as first-class evaluation targets before adding model capacity. Future work
 should run the full temporal pipeline on the official NTHU-DDD videos, complete

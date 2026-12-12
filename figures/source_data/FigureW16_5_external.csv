@@ -1,0 +1,7 @@
+series,metric,value
+NTHU-DDD,macro_f1,0.4803901939605284
+NTHU-DDD,auc,0.539617037037037
+UTA low_as_alert,macro_f1,0.46815472314756085
+UTA low_as_drowsy,macro_f1,0.4378525304500923
+UTA low_as_alert,auc,0.5011264394183432
+UTA low_as_drowsy,auc,0.4734892249985271
