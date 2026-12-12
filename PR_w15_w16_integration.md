@@ -1,9 +1,9 @@
 # PR: W14/W15 integration + W16 external validation, final report, defense deck
 
-> Base: `main`  ·  Head: `w16-final` (based on `w15-integration`, which contains PR #8)
-> Status: ready for review. The local `main` has been fast-forwarded to the
-> final commit; this machine has no GitHub token, so nothing was pushed.
-> Either push `main` directly, or push `w16-final` and open this PR.
+> Base: `main`  ·  Head: `main` (the integration was fast-forwarded)
+> **Status: pushed to `origin/main` at `1f77a45`.** PR #8 can be closed as
+> superseded; its commits are ancestors of `main`. The separate `w16-final`
+> branch is no longer needed for the merge.
 
 ## What this brings together
 
@@ -63,9 +63,9 @@ python scripts/nthu_external_validation.py   # requires the local Kaggle mirror
 - Fixed-box corruption is shortcut-prone; the randomized-occluder stress test is
   in the W15 appendix, not the W14 main protocol.
 
-## Suggested merge order
+## Current state
 
-1. (Optional) merge PR #8 to preserve its review record.
-2. Merge this PR (`w16-final` → `main`).
-3. Run `pytest -q` on `main` (expect 64 passed).
+1. `origin/main` is at `1f77a45`; the W14/W15/W16 work is merged and pushed.
+2. `pytest -q` on `main`: **66 passed**.
+3. Close PR #8 as superseded (its commits are ancestors of `main`).
 4. Tag the submission (`v1.0-final`) after the report/PPT are frozen.
