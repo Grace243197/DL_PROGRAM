@@ -6,7 +6,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,26 +43,28 @@ def main() -> int:
             # RF has no seed column; report one fitted model instead of 0.
             "n_seeds": int(group["seed"].nunique()) if group["seed"].notna().any() else 1,
             "accuracy_mean": group["accuracy"].mean(),
-            "accuracy_sd": group["accuracy"].std(ddof=1) if len(group) > 1 else 0.0,
+            "accuracy_sd": group["accuracy"].std(ddof=1),
             "confidence_mean": group["mean_confidence"].mean(),
             "ece_mean": group["ece_10bin"].mean(),
-            "ece_sd": group["ece_10bin"].std(ddof=1) if len(group) > 1 else 0.0,
+            "ece_sd": group["ece_10bin"].std(ddof=1),
             "brier_mean": group["brier"].mean(),
-            "brier_sd": group["brier"].std(ddof=1) if len(group) > 1 else 0.0,
+            "brier_sd": group["brier"].std(ddof=1),
             "nll_mean": group["nll"].mean(),
-            "nll_sd": group["nll"].std(ddof=1) if len(group) > 1 else 0.0,
+            "nll_sd": group["nll"].std(ddof=1),
         })
     summary = pd.DataFrame(out_rows)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     summary.to_csv(args.output, index=False)
 
-    lines = ["| model | seeds | accuracy | mean confidence | ECE | Brier | NLL |",
+    lines = ["| model | fits | accuracy | mean confidence | ECE | Brier | NLL |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     for _, row in summary.iterrows():
-        acc = f"{row['accuracy_mean']:.3f} ± {row['accuracy_sd']:.3f}"
-        ece = f"{row['ece_mean']:.3f} ± {row['ece_sd']:.3f}"
-        brier = f"{row['brier_mean']:.3f} ± {row['brier_sd']:.3f}"
-        nll = f"{row['nll_mean']:.3f} ± {row['nll_sd']:.3f}"
+        def metric(name):
+            value = f"{row[name + '_mean']:.3f}"
+            sd = row[name + "_sd"]
+            return value if pd.isna(sd) else f"{value} ± {sd:.3f}"
+
+        acc, ece, brier, nll = map(metric, ["accuracy", "ece", "brier", "nll"])
         lines.append(f"| {row['cell']} | {row['n_seeds']} | {acc} | "
                      f"{row['confidence_mean']:.3f} | {ece} | {brier} | {nll} |")
     md_path = args.output.with_suffix(".md")

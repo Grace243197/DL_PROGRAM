@@ -1,0 +1,4 @@
+regime,original,eye_occlusion,low_light,motion_blur,mouth_occlusion
+clean50,7848,1992,1947,1915,1907
+clean75,11710,933,1008,984,974
+uniform5,3148,3105,3122,3140,3094

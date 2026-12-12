@@ -9,8 +9,8 @@ group we run the frozen RF recipe (same hyper-parameters as
 * ``only_<g>``      : group ``g`` alone.
 
 The primary read-out is the subject-disjoint test Macro-F1 (3 seeds),
-with paired per-seed deltas against ``full``.  No model is retrained; this
-script only re-fits the RF baseline, so it is safe to run on the frozen
+with paired per-seed deltas against ``full``.  No CNN is retrained; this
+script re-fits the RF baseline for each condition, so it is safe to run on the frozen
 ``features/windows.csv`` table.
 """
 

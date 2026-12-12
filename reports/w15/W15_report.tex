@@ -1,0 +1,100 @@
+% Run XeLaTeX twice from reports/w15/.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=23mm,bottom=23mm,headheight=15pt]{geometry}
+\usepackage{fontspec,graphicx,booktabs,amsmath,fancyhdr,xcolor,titlesec,caption}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Three-class fatigue detection on unseen subjects},pdfauthor={Yutong Mao, Yiqi Cai}}
+\graphicspath{{../../figures/}}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\definecolor{ink}{HTML}{152E46}
+\definecolor{teal}{HTML}{026D73}
+\definecolor{slate}{HTML}{415B70}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}\bfseries SET4750G\hspace{1em}\color{slate}UNDERGRADUATE DEEP LEARNING}
+\fancyhead[R]{\sffamily\small\color{slate}W15\hspace{.8em}/\hspace{.8em}12 DEC 2026}
+\fancyfoot[L]{\sffamily\small\color{slate}Yutong Mao \enspace / \enspace Yiqi Cai}
+\fancyfoot[R]{\sffamily\small\bfseries\color{teal}FATIGUE DETECTION\hspace{1.4em}\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\intextsep}{9pt}
+\setlength{\emergencystretch}{1.5em}
+\renewcommand{\arraystretch}{1.22}
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{\color{teal}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\captionsetup{hypcap=false,font={small,sf},labelfont=bf,justification=raggedright,singlelinecheck=false,skip=5pt}
+\newcommand{\analysispage}{\clearpage}
+\newcommand{\source}[1]{\par\vfill{\color{slate}\sffamily\footnotesize #1\par}}
+\begin{document}
+{\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont Three-class fatigue detection\\on unseen subjects\par}
+{\sffamily\large\color{teal}Facial priors, visual fusion and the errors they share\par}
+\medskip
+\textbf{Abstract.} How well does a lightweight video model distinguish alert, low-vigilance and drowsy states in people it has never seen? On UTA-RLDD, a random forest (RF) using facial measurements scored 0.453 Macro-F1 on held-out people. The strongest visual model scored 0.268, even though it reached 0.998 when the same identities appeared in training and testing. Removing head pose produced the largest RF loss. A gated fusion model led simple concatenation on clean video, but the ordering reversed under Gaussian blur. Five fitted models missed the same 1,007 test windows. These findings limit what a high score on familiar identities can tell us about a new person.
+
+\section{Changing the split changes the result}
+We retained 22,553 non-overlapping five-second windows from 182 videos of 60 people. In the primary split, 42 training subjects contributed 15,609 windows, nine validation subjects contributed 3,621 and nine test subjects contributed 3,323. In the alternative split, each person's windows for each class were shuffled into 70/15/15 partitions. It preserves the window pool but changes which examples are tested. Nearby windows from one video can land in different partitions.
+
+\begin{center}\small\sffamily
+\begin{tabular*}{.97\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model & Held-out people & Familiar people & Difference\\
+\midrule
+RF, priors only & $\mathbf{0.453\pm0.003}$ & $0.816\pm0.004$ & $+0.363$\\
+Frame average & $0.232\pm0.015$ & $0.997\pm0.000$ & $+0.765$\\
+Frame average + priors & $0.253\pm0.023$ & $0.997\pm0.001$ & $+0.744$\\
+GRU & $0.253\pm0.013$ & $0.998\pm0.001$ & $+0.745$\\
+GRU + priors & $0.268\pm0.021$ & $0.998\pm0.000$ & $+0.730$\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Official W13 test Macro-F1, averaged over seeds 42, 43 and 44. Differences use unrounded means. A displayed SD of 0.000 is below 0.0005.}
+\end{center}
+\subsection{What the gap tells us}
+All five models score higher when the test identities are familiar. Identity, capture conditions and neighboring video segments can all be shared across partitions. The split comparison alone cannot isolate their contributions. We therefore use held-out people for every analysis that follows.
+
+\subsection{How to read the comparisons}
+Macro-F1 gives each class equal weight by averaging its F1 score. We distinguish between the official benchmark, visual interventions on its saved checkpoints and diagnostic comparisons on retrained models. A seed SD describes variation from fitting on the same people. It does not capture uncertainty from selecting a different group of test subjects.
+\source{Source \enspace Figure3\_macro\_f1.csv and the frozen split inventory. All scores refer to windows unless stated otherwise.}
+
+\clearpage
+\section{Model design and the gate hypothesis}
+The frozen MobileNetV3-Small encoder produces a 576-dimensional representation at each of 16 sampled frames. We aggregate valid features by averaging or with a single-layer GRU of hidden size 128. Each visual pathway is evaluated with and without 34 priors. The priors describe eye and mouth geometry, three head angles, landmark quality and sampled events.
+
+\subsection{What the gate can observe}
+Let $h$ denote the pooled visual features and $z$ the priors standardized using training statistics. The project's FiLM variant uses a multiplicative sigmoid gate. With $[\,]$ denoting concatenation, the inputs to the classifier are
+\[
+g(z)=\sigma(\mathrm{MLP}(z)),\qquad
+u_{\rm gated}=[h,z,g(z)\odot h],\qquad u_{\rm concat}=[h,z].
+\]
+If the visual input changes while $z$ stays fixed, $g(z)$ has to stay fixed too. The modulated features and the prediction can still change. We therefore examine the change in Macro-F1 when the true prior vector is replaced by its training mean, represented by zeros after standardization.
+
+\begin{center}
+\includegraphics[width=.93\linewidth]{w14/w14_prior_ablation.pdf}
+\captionof{figure}{W14 prior sensitivity. A positive difference means the model scored higher with real priors. Error bars describe seed variation on a fixed split.}
+\end{center}
+\subsection{The adaptive-gate hypothesis lacks support}
+Mean differences ranged from $-0.0196$ to $+0.0281$ across the ten settings. The frame model benefited from priors during motion blur but lost ground with the mouth covered. Replacing priors changes both the direct input and the gate. This test measures their joint contribution and cannot identify a gate-specific effect.
+\source{Source \enspace W14 canonical evaluation, prior\_ablation\_by\_seed.csv. All 12 original checkpoints reproduce their corresponding W13 scores.}
+
+\clearpage
+\section{Why masking the mouth changes predictions}
+The official W14 experiment changes only the visual branch. It applies gamma darkening ($\gamma=2$) followed by CLAHE, a 15-pixel motion blur, or a deterministic eye or mouth mask. Each score change compares a checkpoint with its own original-image score. Facial priors always come from the clean input.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{w14/w14_corruption_delta.pdf}
+\captionof{figure}{Change in Macro-F1 under each visual intervention. The uniform mixture samples one of five image conditions per training window. Only the training partition receives this mixture.}
+\end{center}
+\subsection{The GRU without priors illustrates the problem}
+Under mouth masking, the clean-trained GRU assigned 83.0\% of test windows to low vigilance. That share fell to 26.0\% for the GRU trained on the uniform mixture. The true fraction was 33.5\%. The corresponding changes from each model's own clean score were $-0.0719$ and $+0.0678$. These shifts show how training and the fixed mask can redirect decisions.
+
+\subsection{Limits of the intervention}
+A score increase after darkening may reflect the accompanying contrast transformation. A fixed mask can introduce an artificial visual cue. Neither test establishes how the detector behaves when a real camera loses contrast or a face tracker fails. Clean priors further limit any claim about end-to-end robustness.
+\source{Source \enspace W14 evaluation\_by\_seed.csv. The verified uniform mixture comprises 3,148 original and 12,461 modified training windows.}
+
+\input{../../latex/W15_results_section.tex}
+\end{document}

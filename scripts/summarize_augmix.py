@@ -163,6 +163,7 @@ def main() -> int:
     comparison = baseline.drop(columns=["n_seeds"]).merge(
         augmix.drop(columns=["n_seeds"]), on=["cell", "condition"], how="inner"
     )
+    # Descriptive only: different fitted models. Interpret within-regime deltas first.
     comparison["augmix_minus_clean"] = (
         comparison["macro_f1_augmix"] - comparison["macro_f1_clean_trained"]
     )

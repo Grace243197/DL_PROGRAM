@@ -11,7 +11,7 @@
 - 标题：Lightweight Video-Based Three-Class Fatigue Detection
 - 副标题：Fusing Interpretable Facial Priors with Temporal Visual Features
 - 姓名/课程/日期
-- 一句话：*“Same windows, two protocols: why 99% is a protocol artifact.”*
+- 一句话：*“How does the score change when every test subject is new?”*
 
 ## Slide 2 — The 99% problem
 - 文献常见数字：99.63% / 99.15%（NTHU-DDD 等）
@@ -41,7 +41,7 @@
 
 ## Slide 6 — The honesty gap (hero)
 - Figure 3：RF 0.453→0.816；CNN 0.232–0.268→0.997–0.998
-- 一句话：*99% 不是模型能力，是协议泄漏*
+- 一句话：*熟悉受试者上的高分不能代表对新人的表现*
 - 数字标注：+0.363 / +0.730–0.765
 - Speaker note：这是全文最重要的图，停 5 秒。
 
@@ -53,12 +53,12 @@
 
 ## Slide 8 — W15: which priors matter?
 - Figure W15-1：head_pose −0.0425、mouth −0.0286、eye −0.0081
-- 一句话：先验不是整体；EAR/PERCLOS 不是 subject-disjoint 的主信号
+- 一句话：先验不是整体；移除头姿和嘴部的损失最大，事件组单独使用时得分最高
 - Speaker note：H2 的“先验”要拆开讲。
 
 ## Slide 9 — W15: FiLM vs concat
 - Figure W15-2：FiLM 好 clean，concat 好 blur/eye
-- 一句话：两种融合 trade clean accuracy for shift robustness
+- 一句话：原图与高斯模糊下，两种融合的平均 Macro-F1 排序相反
 - 补充：gate 是 prior-only，不能自适应；H2 用 prior-ablation 测，未获支持
 - Speaker note：不要说 concat“更鲁棒”，说“更少依赖 prior-only gate”。
 
@@ -82,7 +82,7 @@
 - 图：2×2 小表或结论清单
 
 ## Slide 13 — Limitations & next steps
-- 9 人 test / 3 seeds；test 反复看；W15 重训 baseline 差 0.009–0.018
+- 9 人 test / 3 seeds；test 反复看；W15 重训 baseline 差 约 0.007–0.018（四组均值的绝对差）
 - randomized occluder 仍非自然遮挡
 - 未做 NTHU-DDD/Grad-CAM（如砍掉）
 - 下一步：外部验证、微调 backbone、quality-conditioned gate + matched training

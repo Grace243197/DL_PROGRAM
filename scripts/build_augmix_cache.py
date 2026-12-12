@@ -99,6 +99,11 @@ def _check_alignment(clean_cache: Path, conditions: list[str]) -> None:
             )
 
 
+def train_counts(index: pd.DataFrame, assignment: np.ndarray) -> dict:
+    # Validation and test rows are always original, outside the training mix.
+    return pd.Series(assignment[index["split"].eq("train").to_numpy()]).value_counts().to_dict()
+
+
 def main() -> int:
     args = _parse_args()
     mix = resolve_mix(args.mix)
@@ -126,7 +131,7 @@ def main() -> int:
     if "split" not in index.columns:
         raise SystemExit("clean cache index has no 'split' column")
     assignment = assign_conditions(index["split"].tolist(), mix, args.seed)
-    counts = pd.Series(assignment).value_counts().to_dict()
+    counts = train_counts(index, assignment)
     print("assigned train conditions:")
     for name in conditions:
         print(f"  {name:<16} {counts.get(name, 0):>6}")

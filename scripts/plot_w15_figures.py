@@ -2,16 +2,19 @@
 
 Figures:
 1. Leave-one-prior-group-out delta Macro-F1 (RF, subject-disjoint, 3 seeds).
-2. FiLM vs concat trade-off under clean / blur / eye occlusion.
+2. FiLM vs concat trade-off under all five W15 conditions.
 3. Calibration: ECE and Brier for the four CNN cells and RF.
-4. Per-subject error rate, RF vs GRU-prior (seed 42).
+4. Per-subject error rate, RF (seed 44) vs GRU-prior (seed 42).
 
 All figures are 300 dpi PNG + vector PDF, English labels, colorblind-safe.
 """
 
 from __future__ import annotations
 
-import json
+if __package__:
+    from .summarize_w15 import error_tables, fusion_tables, prior_tables
+else:
+    from summarize_w15 import error_tables, fusion_tables, prior_tables
 from pathlib import Path
 
 import matplotlib
@@ -52,30 +55,23 @@ def _style() -> None:
 def _save(fig: plt.Figure, name: str) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / f"{name}.png", dpi=300)
-    fig.savefig(FIG_DIR / f"{name}.pdf")
+    fig.savefig(FIG_DIR / f"{name}.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
 
 def figure_prior_groups() -> None:
-    path = sorted((ROOT / "experiments" / "ablation").glob("prior_groups_*.json"))[-1]
-    data = json.loads(path.read_text(encoding="utf-8"))
-    rows = []
-    for result in data["results"]:
-        if not result["condition"].startswith("leave_out_"):
-            continue
-        deltas = [item["delta"] for item in result["delta_test_macro_f1_vs_full"]]
-        rows.append({
-            "group": result["condition"].replace("leave_out_", ""),
-            "delta_mean": float(np.mean(deltas)),
-            "delta_sd": float(np.std(deltas, ddof=1)),
-        })
-    frame = pd.DataFrame(rows).sort_values("delta_mean")
+    summary = prior_tables()["priors"]
+    frame = summary.loc[summary.condition.str.startswith("leave_out_"),
+                        ["condition", "delta", "delta_sd"]].copy()
+    frame.columns = ["group", "delta_mean", "delta_sd"]
+    frame["group"] = frame.group.str.removeprefix("leave_out_")
+    frame = frame.sort_values("delta_mean")
     SRC_DIR.mkdir(parents=True, exist_ok=True)
     frame.to_csv(SRC_DIR / "FigureW15_1_prior_groups.csv", index=False)
 
-    fig, ax = plt.subplots(figsize=(3.5, 2.4))
+    fig, ax = plt.subplots(figsize=(5.5, 2.6))
     colors = [PALETTE["red"] if v < -0.02 else PALETTE["blue"] for v in frame["delta_mean"]]
-    ax.barh(frame["group"], frame["delta_mean"], xerr=frame["delta_sd"],
+    ax.barh(frame["group"].str.replace("_", " ").str.capitalize(), frame["delta_mean"], xerr=frame["delta_sd"],
             color=colors, error_kw={"elinewidth": 0.8, "capsize": 2})
     ax.axvline(0, color="black", linewidth=0.6)
     for y, (value, sd) in enumerate(zip(frame["delta_mean"], frame["delta_sd"])):
@@ -83,49 +79,32 @@ def figure_prior_groups() -> None:
         ax.text(value - offset if value < 0 else value + offset, y,
                 f"{value:+.3f}", va="center",
                 ha="right" if value < 0 else "left", fontsize=7)
-    ax.set_xlim(float((frame["delta_mean"] - frame["delta_sd"]).min()) - 0.015, 0.004)
-    ax.set_xlabel("Δ Macro-F1 when group is removed")
-    ax.set_title("Prior-group contribution (RF, subject-disjoint, 3 seeds)")
+    ax.set_xlim(float((frame["delta_mean"] - frame["delta_sd"]).min()) - 0.017, 0.008)
+    ax.invert_yaxis()
+    ax.set_xlabel("Change in test Macro-F1 after removal (mean ± SD across seeds)")
+    ax.set_title("RF performance loss by prior group")
     _save(fig, "FigureW15_1_prior_groups")
 
 
-def _fusion_means() -> pd.DataFrame:
-    film = pd.read_csv(ROOT / "experiments" / "w14" / "corruption_eval.csv")
-    concat = pd.read_csv(ROOT / "experiments" / "w15" / "concat" / "corruption_eval.csv")
-    film["fusion"] = "FiLM"
-    concat["fusion"] = "concat"
-    frame = pd.concat([film, concat], ignore_index=True)
-    frame = frame[frame["cell"].isin(["frame_prior", "gru_prior"])]
-    frame = frame[frame["label"].isin(["clean", "blur", "eye_occlusion"])]
-    return (frame.groupby(["cell", "fusion", "label"], as_index=False)["window_macro_f1"]
-            .agg(["mean", "std"]).reset_index())
-
-
 def figure_fusion() -> None:
-    frame = _fusion_means()
+    frame = fusion_tables()["fusion"]
     frame.to_csv(SRC_DIR / "FigureW15_2_fusion.csv", index=False)
-    conditions = ["clean", "blur", "eye_occlusion"]
-    labels = ["Clean", "Blur", "Eye occlusion"]
-    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.6), sharey=True)
-    width = 0.36
-    x = np.arange(len(conditions))
-    for ax, cell, title in zip(axes, ["frame_prior", "gru_prior"],
-                               ["Frame + prior", "GRU + prior"]):
-        for offset, fusion, color in [(-width / 2, "FiLM", PALETTE["blue"]),
-                                      (width / 2, "concat", PALETTE["orange"])]:
-            subset = frame[(frame["cell"] == cell) & (frame["fusion"] == fusion)]
-            values = [subset.loc[subset["label"] == c, "mean"].iloc[0] for c in conditions]
-            errors = [subset.loc[subset["label"] == c, "std"].iloc[0] for c in conditions]
-            ax.bar(x + offset, values, width, yerr=errors, capsize=2,
-                   color=color, label=fusion, error_kw={"elinewidth": 0.8})
-        ax.set_xticks(x)
-        ax.set_xticklabels(labels, fontsize=8)
+    fig, axes = plt.subplots(1, 2, figsize=(7.3, 2.6), sharey=True)
+    for ax, (cell, sub), title in zip(axes, frame.groupby("cell", sort=False),
+                                      ["Frame + prior", "GRU + prior"]):
+        y = np.arange(len(sub))
+        ax.axvline(0, color="#777777", linewidth=0.8)
+        for pos, row in enumerate(sub.itertuples()):
+            ax.errorbar(row.delta, pos, xerr=row.delta_sd, fmt="o", capsize=3, ms=6,
+                        color=PALETTE["blue" if row.delta > 0 else "red"])
+        ax.set_yticks(y, ["Clean", "Dark", "Gaussian blur", "Eye mask", "Mouth mask"])
+        ax.set_xlim(-.10, .10)
+        ax.set_xticks([-.1, -.05, 0, .05, .1])
         ax.set_title(title)
-        ax.set_ylim(0, 0.34)
-        ax.grid(axis="y", color="#DDDDDD", linewidth=0.5)
         ax.set_axisbelow(True)
-    axes[0].set_ylabel("Window Macro-F1")
-    axes[1].legend(frameon=False, fontsize=8)
+        ax.grid(axis="x", linewidth=.5, color="#DDDDDD")
+    axes[0].invert_yaxis()
+    fig.supxlabel("Macro-F1 difference, FiLM − concat (mean ± paired seed SD)", y=-.12, fontsize=9)
     _save(fig, "FigureW15_2_fusion")
 
 
@@ -137,7 +116,8 @@ def figure_calibration() -> None:
     frame = frame.sort_values("cell")
     frame.to_csv(SRC_DIR / "FigureW15_3_calibration.csv", index=False)
 
-    fig, axes = plt.subplots(1, 2, figsize=(6.2, 2.4))
+    fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.6))
+    fig.subplots_adjust(wspace=.38)
     x = np.arange(len(frame))
     axes[0].bar(x, frame["ece_mean"], yerr=frame["ece_sd"], capsize=2,
                 color=[PALETTE["green"]] + [PALETTE["red"]] * 4)
@@ -159,37 +139,26 @@ def figure_calibration() -> None:
 
 
 def figure_subject_errors() -> None:
-    test = pd.read_csv(ROOT / "features" / "windows.csv", dtype={"subject_id": str})
-    test["subject_id"] = test["subject_id"].astype(str).str.zfill(2)
-    counts = test[test["split"] == "test"].groupby("subject_id").size()
-
-    rf = pd.read_csv(ROOT / "experiments" / "w15" / "rf_errors.csv",
-                     dtype={"subject_id": str})
-    rf["subject_id"] = rf["subject_id"].astype(str).str.zfill(2)
-    cnn = pd.read_csv(ROOT / "experiments" / "w15" / "cnn_errors" / "gru_prior_seed42_errors.csv",
-                      dtype={"subject_id": str})
-    cnn["subject_id"] = cnn["subject_id"].astype(str).str.zfill(2)
-    subjects = sorted(counts.index)
-    rf_rate = [len(rf[rf["subject_id"] == s]) / counts[s] for s in subjects]
-    cnn_rate = [len(cnn[cnn["subject_id"] == s]) / counts[s] for s in subjects]
-    frame = pd.DataFrame({"subject_id": subjects, "rf_error_rate": rf_rate,
-                          "cnn_gru_prior_error_rate": cnn_rate})
+    frame = error_tables()["subjects"]
+    subjects = frame["subject_id"]
+    rf_rate, cnn_rate = frame.rf_prior_rate, frame.gru_prior_rate
     frame.to_csv(SRC_DIR / "FigureW15_4_subject_errors.csv", index=False)
 
     fig, ax = plt.subplots(figsize=(6.4, 2.5))
     x = np.arange(len(subjects))
     width = 0.38
-    ax.bar(x - width / 2, rf_rate, width, color=PALETTE["green"], label="RF-Prior")
-    ax.bar(x + width / 2, cnn_rate, width, color=PALETTE["red"], label="GRU-prior")
+    ax.bar(x - width / 2, rf_rate, width, color=PALETTE["green"], label="RF-Prior (seed 44)")
+    ax.bar(x + width / 2, cnn_rate, width, color=PALETTE["red"], label="GRU + prior (seed 42)")
     ax.set_xticks(x)
     ax.set_xticklabels(subjects, fontsize=8)
     ax.set_xlabel("Test subject")
     ax.set_ylabel("Error rate")
     ax.set_ylim(0, 1.0)
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(frameon=False, fontsize=8, loc="lower center", ncol=2,
+              bbox_to_anchor=(.5, 1.0))
     ax.grid(axis="y", color="#DDDDDD", linewidth=0.5)
     ax.set_axisbelow(True)
-    ax.set_title("CNN errors are higher on every subject; RF varies more")
+    ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(xmax=1))
     _save(fig, "FigureW15_4_subject_errors")
 
 

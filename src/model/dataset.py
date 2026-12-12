@@ -181,10 +181,6 @@ class WindowDataset(Dataset):
         with np.load(path, allow_pickle=False) as data:
             frames = np.asarray(data["frames"])
             valid_mask = np.asarray(data["valid_mask"])
-        if self.corruption != "original":
-            frames = corrupt_frames(
-                frames, self.corruption, params=self.corruption_params
-            )
         expected_shape = (
             self.frames_per_window,
             self.face_size,
@@ -197,6 +193,10 @@ class WindowDataset(Dataset):
             raise ValueError(
                 f"{path}: expected valid_mask ({self.frame_count},), "
                 f"got {valid_mask.shape}"
+            )
+        if self.corruption != "original":
+            frames = corrupt_frames(
+                frames, self.corruption, params=self.corruption_params
             )
         rgb = bgr_to_rgb(frames)
         inputs = (

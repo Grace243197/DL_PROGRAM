@@ -24,7 +24,7 @@
 1. **clean / low_light 上 FiLM 更好**：frame_prior +0.0185，gru_prior
    +0.0223（clean）；low_light 同样是 FiLM 更高。
 2. **blur / eye / mouth 上 concat 更好**：frame_prior 的 blur +0.0066、
-   eye +0.0230、mouth +0.0252；gru_prior 的 blur +0.0592、eye +0.0233、
+   eye +0.0230、mouth +0.0252；gru_prior 的 blur +0.0593、eye +0.0232、
    mouth +0.0139。
 3. **方向在两个 cell 上一致**：FiLM 在 clean 分布上更强，concat 在
    corruption 下更稳。这不是 seed 噪声，因为两个 cell、三个条件方向一致。
@@ -49,5 +49,5 @@
 ## 4. 局限
 
 - 只有 clean-trained；matched training 未做。
-- corruption 是 fixed-box，存在 shortcut；randomized occlusion 正在补。
+- corruption 是 fixed-box，存在 shortcut；随机遮挡已另作附录，未混入本表。
 - 3 seeds，test 9 位受试者；Δ 的 seed SD 在 0.01–0.06。

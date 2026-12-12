@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>W15 · 疲劳识别误判复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153147;background:#f6f7f4;font:15px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:30px 34px 44px}
+header,.bar,.filters,.stats,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.bar,nav{justify-content:space-between}header{border-bottom:2px solid #153147;padding-bottom:12px}
+.kicker,small,label,footer,.muted{font-size:13px;color:#4d6475}
+.kicker{font-weight:700;color:#09645c;letter-spacing:1px}
+h1{font-size:clamp(26px,4vw,36px);margin:23px 0 4px;letter-spacing:1px}
+h2{font-size:18px;margin:0}p{margin:4px 0 12px}
+button,select{cursor:pointer;font:inherit;color:inherit;border:1px solid #a5b9bf;border-radius:5px;background:white;padding:7px 12px}
+select{margin-left:8px;font-weight:600;color:#153147}button:hover,button:focus-visible{border-color:#077267;outline:2px solid #98c9be}
+button:disabled{opacity:.45;cursor:default;outline:none}
+.filters{margin:22px 0 19px}.filters button{margin-left:auto;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #c3d1d1;padding:13px 0;margin-bottom:22px}
+strong{font-size:27px;line-height:1.35;display:block;letter-spacing:.3px}.stats>div{border-left:3px solid #157a70;padding-left:14px}
+.stats>div:nth-child(2){border-color:#c76029}
+.grid{display:grid;grid-template-columns:1fr 1.22fr;gap:26px}section{min-width:0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th{font-weight:500;color:#486170}th,td{padding:7px}
+th:first-child,td:first-child{text-align:left}
+.matrix{margin:10px 0;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+.matrix td{padding:0}.matrix th{font-size:13px;text-align:center;padding:4px 0}.matrix th:first-child{width:24%}
+.matrix button{border:none;border-radius:4px;width:100%;min-height:64px;line-height:1.28;background:var(--c);font-size:19px;font-weight:700}
+.matrix button small{display:block;font-size:12px;font-weight:400;color:inherit}
+.matrix .active{outline:2px solid #153147;outline-offset:0}.matrix .hit{color:#085348}.matrix .miss{color:#813712}
+#clear{padding:4px 10px;color:#075f58;font-size:13px}
+#listing{background:white;border:1px solid #d5dddb;border-radius:8px;padding:16px}
+#listing th,#listing td{font-size:13px;padding:7px 5px}
+#listing tbody tr{border-top:1px solid #e1e7e5}
+#listing tbody tr:hover,#listing .selected{background:#edf6f3}
+.link{color:#02675c;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px}
+nav button{padding:4px 9px;font-size:13px}nav{margin-top:10px}
+#detail{margin-top:24px;border-top:1px solid #b8c9c6;padding-top:17px}
+code{display:block;color:#3c5662;overflow-wrap:anywhere;font-size:13px;margin:8px 0 13px}
+#models{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+#models div{padding:8px 0 0;border-top:2px solid #188474;color:#056057}
+#models .bad{color:#92431d;border-color:#d69371}#models b{display:block;font-size:16px}
+footer{padding-top:18px}#empty{padding:30px 0}
+@media(max-width:860px){main{padding:18px}.grid{grid-template-columns:1fr}.stats,#models{grid-template-columns:1fr 1fr}.filters button{margin-left:0}.filters{gap:10px}strong{font-size:23px}select{max-width:200px}}
+@media(max-width:470px){#listing{padding:10px 7px}#listing th,#listing td{padding:7px 2px;font-size:12px}.matrix button{padding:6px 2px}.stats>div{padding-left:8px}.filters label{display:flex;align-items:center;justify-content:space-between;width:100%}h2{font-size:16px}}
+</style></head><body><main>
+<header><span class="kicker">SET4750G　/　W15　·　疲劳识别</span><span class="muted">UTA-RLDD　·　9 位未见受试者　·　27 段视频</span></header>
+<h1>模型把哪种状态认错了？</h1>
+<p class="muted">每个窗口约 5 秒。选择混淆矩阵中的格子，可以查看对应窗口和其他模型的判断。</p>
+<div class="filters">
+<label>模型<select id="model"></select></label><label>受试者<select id="subject"><option value="">全部 9 人</option></select></label>
+<label>窗口<select id="scope"><option value="all">全部测试窗口</option><option value="common">五个模型都判错</option><option value="high">当前模型高置信误判 ≥ 90%</option></select></label>
+<button id="reset">重置筛选</button></div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="grid"><section><div class="bar"><h2>混淆矩阵</h2><small>每行按真实类别计算占比</small></div>
+<table class="matrix" id="matrix"></table>
+<p id="lead"></p>
+<small>绿色为正确，橙色为误判。上方统计随筛选变化。点击格子只改变右侧的窗口列表。</small>
+</section><section id="listing">
+<div class="bar"><h2 id="title"></h2><button id="clear">查看全部误判</button></div>
+<table><thead><tr><th>受试者</th><th>窗口</th><th>真实</th><th>预测</th><th>置信度</th></tr></thead><tbody id="rows"></tbody></table>
+<nav><button id="prev">上一页</button><small id="pager"></small><button id="next">下一页</button></nav>
+</section></div>
+<section id="detail"><h2 id="case"></h2><code id="path"></code><div id="models"></div></section>
+<footer>RF 使用验证集选定的种子 44，四个视觉模型使用重训种子 42。仅误判记录保存了置信度，正确窗口通过与测试清单逐条比对确定。列表按误判置信度降序排列。所有数据均内嵌，可离线查看。</footer>
+</main><script>
+"use strict";
+const data=__DATA__;
+const names=["RF 先验","Frame","Frame + 先验","GRU","GRU + 先验"],labels=["清醒","低警觉","困倦"];
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString("en-US"),pct=(n,d)=>d?(100*n/d).toFixed(1)+"%":"—";
+const model=el("model"),subject=el("subject"),scope=el("scope");
+names.forEach((name,i)=>model.add(new Option(name,i)));
+[...new Set(data.map(r=>r[0]))].sort().forEach(id=>subject.add(new Option(id,id)));
+let m=0,pair=null,page=0,filtered=[],shown=[],active=0;
+const pred=r=>r[5][m]?.[0]??r[3],conf=r=>r[5][m]?.[1]??-1;
+function refresh(){
+  m=Number(model.value);pair=null;page=0;
+  filtered=data.filter(r=>(!subject.value||r[0]===subject.value)&&
+    (scope.value==="common"?r[5].every(Boolean):scope.value==="high"?conf(r)>=.9:true));
+  const mat=labels.map(()=>[0,0,0]);
+  for(const r of filtered)mat[r[3]][pred(r)]++;
+  const errors=filtered.filter(r=>r[5][m]),n=filtered.length;
+  const stats=[["纳入窗口",fmt(n)],["当前模型误判",fmt(errors.length)],["当前模型错误率",pct(errors.length,n)],["五个模型都判错",fmt(filtered.filter(r=>r[5].every(Boolean)).length)]];
+  el("stats").innerHTML=stats.map(([k,v])=>"<div><small>"+k+"</small><strong>"+v+"</strong></div>").join("");
+  let html="<tr><th>真实 ↓ / 预测 →</th>"+labels.map(l=>"<th>"+l+"</th>").join("")+"</tr>",top=[0,0,0];
+  mat.forEach((row,i)=>{
+    const sum=row.reduce((a,b)=>a+b,0);
+    html+="<tr><th>"+labels[i]+"</th>";
+    row.forEach((count,j)=>{
+      const right=i===j;
+      if(!right&&count>top[2])top=[i,j,count];
+      const color=right?"28,151,120":"230,122,51",alpha=.045+.33*count/(sum||1);
+      html+='<td><button data-i="'+i+'" data-j="'+j+'" class="'+(right?"hit":"miss")+'" style="--c:rgba('+color+','+alpha+')" '+(!count?"disabled":"")+' aria-label="'+labels[i]+'判为'+labels[j]+' '+count+'">'+fmt(count)+"<small>"+pct(count,sum)+"</small></button></td>";
+    });
+    html+="</tr>";
+  });
+  el("matrix").innerHTML=html;
+  el("lead").textContent=top[2]?"最常见的误判是把"+labels[top[0]]+"认成"+labels[top[1]]+"，共 "+fmt(top[2])+" 个窗口。":"当前范围内没有误判。";
+  list();
+}
+function list(){
+  shown=filtered.filter(r=>pair?r[3]===pair[0]&&pred(r)===pair[1]:!!r[5][m]).sort((a,b)=>conf(b)-conf(a));
+  el("title").textContent=(pair?labels[pair[0]]+" → "+labels[pair[1]]:"全部误判")+"　"+fmt(shown.length);
+  document.querySelectorAll("#matrix button").forEach(b=>b.classList.toggle("active",!!pair&&+b.dataset.i===pair[0]&&+b.dataset.j===pair[1]));
+  renderPage();
+}
+function renderPage(){
+  let start=page*6,end=Math.min(start+6,shown.length);
+  el("pager").textContent=shown.length?(start+1)+"–"+end+" / "+fmt(shown.length):"0 / 0";
+  el("prev").disabled=!page;el("next").disabled=end>=shown.length;
+  el("rows").innerHTML=shown.slice(start,end).map((r,k)=>'<tr><td>'+r[0]+'</td><td><button class="link" data-k="'+(k+start)+'">'+r[2]+'</button></td><td>'+labels[r[3]]+'</td><td>'+labels[pred(r)]+'</td><td>'+(conf(r)<0?"—":conf(r).toFixed(6))+'</td></tr>').join("")||'<tr><td colspan="5" id="empty">这个范围没有匹配的窗口。</td></tr>';
+  detail(start);
+}
+function detail(index){
+  active=index;const r=shown[index];el("detail").hidden=!r;if(!r)return;
+  document.querySelectorAll("#rows tr").forEach((row,k)=>row.classList.toggle("selected",page*6+k===active));
+  el("case").textContent="受试者 "+r[0]+"　/　窗口 "+r[2]+"　·　真实标签为"+labels[r[3]];
+  el("path").textContent=r[4];
+  el("models").innerHTML=r[5].map((v,i)=>'<div class="'+(v?'bad':'')+'"><small>'+names[i]+'</small><b>'+labels[v?v[0]:r[3]]+'</b>'+(v?"误判 · "+v[1].toFixed(6):"正确")+'</div>').join("");
+}
+el("matrix").onclick=e=>{const b=e.target.closest("button");if(b){pair=[+b.dataset.i,+b.dataset.j];page=0;list()}};
+el("rows").onclick=e=>{const b=e.target.closest("button");if(b)detail(+b.dataset.k)};
+el("prev").onclick=()=>{page--;renderPage()};el("next").onclick=()=>{page++;renderPage()};
+el("reset").onclick=()=>{model.value="0";subject.value="";scope.value="all";refresh()};
+el("clear").onclick=()=>{pair=null;page=0;list()};
+[model,subject,scope].forEach(s=>s.onchange=refresh);refresh();
+</script></body></html>

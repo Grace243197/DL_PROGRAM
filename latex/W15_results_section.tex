@@ -1,230 +1,125 @@
-% W15 post-midterm results section (draft).
-% Paste after the W13 Results section, or use as the new Results section
-% in the final report.  Figures live in figures/w15/ and are included via
-% the existing \graphicspath{{../figures/}}.
-%
-% NOTE: all W15 analyses use locally retrained clean checkpoints unless
-% stated otherwise.  Their clean baseline is 0.226/0.262/0.243/0.250
-% (frame/frame_prior/gru/gru_prior), close to but not identical to the
-% official W13 values (0.232/0.253/0.253/0.268); only within-analysis
-% comparisons should be read.
+% Included by reports/w15/W15_report.tex. Needs graphicx, caption, booktabs, amsmath.
+% Set \graphicspath to the project's figures directory.
+\providecommand{\analysispage}{\par}
+\providecommand{\source}[1]{\par{\small #1\par}}
+\analysispage
+\section{Head pose contributes the most to the forest}
+We fitted the random forest on all 34 measurements, then repeated training with each of five groups removed and each group retained alone. Each fit used the training medians for imputation, 300 trees, balanced bootstrap class weights and a minimum of two examples per leaf. For each seed we subtracted the full-model score from the reduced-model score before averaging.
 
-\section{Post-midterm analyses}
-\label{sec:postmidterm}
-
-The mid-term report established the honesty gap and the alert-recall
-failure.  This section adds four analyses that were not in the mid-term
-scope: a prior-group ablation, a FiLM-versus-concat fusion ablation, a
-per-subject error analysis, and a calibration analysis.  A randomized
-occluder stress test is reported separately in Appendix~\ref{app:randomized};
-it is not the main corruption protocol and should not be mixed with the
-deterministic W14 corruption results.
-
-\subsection{Which priors carry the signal?}
-\label{sec:prior-groups}
-
-The 34 window priors were partitioned into five interpretable groups:
-eye (6 EAR features), mouth (6 MAR features), head pose (18 pitch/yaw/roll
-features), events (ECR, blink, and yawn counts), and quality (detection
-failure rate).  We re-fit the frozen RF recipe (300 trees,
-\texttt{min\_samples\_leaf}=2, balanced subsampling, three seeds) on the
-subject-disjoint split under leave-one-group-out and group-only conditions.
-No model was retrained; only the RF baseline was re-fit.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Leave-one-prior-group-out ablation for the RF-Prior baseline.
-Window Macro-F1 on the subject-disjoint test split (3 seeds).  $\Delta$ is
-the paired change relative to the full 34-prior model.}
-\label{tab:prior-groups}
-\begin{tabular}{lrrr}
+\begin{center}\small\sffamily
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Removed group & Dimensions & Test Macro-F1 & $\Delta$ vs full \\
+Group & Size & Alone & Removed & Paired change & Repeat change\\
 \midrule
-head pose & 18 & 0.4105 & $-0.0425 \pm 0.0066$ \\
-mouth     &  6 & 0.4244 & $-0.0286 \pm 0.0044$ \\
-eye       &  6 & 0.4449 & $-0.0081 \pm 0.0040$ \\
-events    &  3 & 0.4483 & $-0.0047 \pm 0.0045$ \\
-quality   &  1 & 0.4503 & $-0.0027 \pm 0.0081$ \\
-\midrule
-full model & 34 & 0.4530 & --- \\
+Head pose &18&0.3891&0.4105&$-0.0425\pm0.0066$&$-0.0416$\\
+Mouth &6&0.3433&0.4244&$-0.0286\pm0.0044$&$-0.0276$\\
+Eyes &6&0.4046&0.4449&$-0.0081\pm0.0040$&$-0.0058$\\
+Events &3&0.4132&0.4483&$-0.0047\pm0.0045$&$-0.0042$\\
+Quality &1&0.1670&0.4503&$-0.0027\pm0.0081$&$-0.0043$\\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\captionof{table}{Held-out Macro-F1. Original and repeat fits use the same three seeds and split. The last column uses the repeat's own 0.4534 baseline.}
+\end{center}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.72\linewidth]{w15/FigureW15_1_prior_groups.pdf}
-\caption{Leave-one-prior-group-out change in test Macro-F1.  Head pose and
-mouth carry most of the RF signal; the eye group is largely redundant with
-the other descriptors.  Error bars are seed SD ($n=3$).}
-\label{fig:prior-groups}
-\end{figure}
+\begin{center}
+\includegraphics[width=.83\linewidth]{w15/FigureW15_1_prior_groups.pdf}
+\captionof{figure}{Removal effects relative to the original 0.4530 baseline. The head-pose group includes 18 of the 34 features, so effect sizes also reflect group size.}
+\end{center}
 
-Head pose is the largest contributor ($-0.0425$), followed by mouth
-($-0.0286$); removing the eye group costs only $-0.0081$, within the seed
-noise.  The event counts alone reach 0.4132 Macro-F1 and the highest alert
-recall (0.670), but removing them from the full model costs only
-$-0.0047$: they are a strong but redundant signal.  The quality flag alone
-is a majority-class predictor (0.1670).  The practical implication is that
-``prior injection'' is not monolithic: the canonical drowsiness cues
-(EAR/PERCLOS) are not the main driver under subject-disjoint evaluation,
-while head pose and event counts are.
+\subsection{Why a useful group can have a small removal effect}
+The three event features give the highest standalone score, 0.4132. Removing them costs only 0.0047 when the other 31 measurements remain. This pattern is consistent with overlapping information. Similarly, mean eye aspect ratio ranks first by forest impurity importance, yet removing the entire eye group costs less than removing mouth geometry. Impurity rankings and removal experiments answer different questions.
 
-\subsection{FiLM versus concat}
-\label{sec:fusion-ablation}
+The independent rerun changed the full-model mean by $+0.0004$ and kept the same two largest losses. The smaller effects should be interpreted cautiously with only nine test subjects.
+\source{Evidence \enspace priors.csv covers 11 conditions and two sets of 33 fits. importance.csv lists all 34 features.}
 
-The two prior-injection cells were re-trained with concatenation instead of
-FiLM, keeping the backbone, head width, and training recipe fixed.  Table
-~\ref{tab:fusion} and Figure~\ref{fig:fusion} compare the two fusion modes
-on clean, blur, and eye-occlusion test features.
+\analysispage
+\section{Fusion depends on the visual condition}
+We paired locally retrained FiLM and concatenation runs by backbone, visual condition and seed. This comparison uses pixel scaling by 0.35, Gaussian blur ($7\times7$, $\sigma=2$) and fixed black bands over the eyes or mouth. These transforms and checkpoints differ from the official W14 experiment. We compare the two fusion methods only within this set.
 
-\begin{table}[htbp]
-\centering
-\small
-\caption{FiLM versus concatenation for the two prior-injection cells
-(window Macro-F1, 3 seeds; local retrained checkpoints).}
-\label{tab:fusion}
-\begin{tabular}{llrrr}
+\begin{center}\small\sffamily
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrc@{}}
 \toprule
-Cell & Fusion & Clean & Blur & Eye occlusion \\
+Encoder & Input & FiLM & Concat & Gap $\pm$ SD & FiLM wins\\
 \midrule
-frame + prior & FiLM   & \textbf{0.262} & 0.184 & 0.179 \\
-frame + prior & concat & 0.244 & \textbf{0.190} & \textbf{0.202} \\
-GRU + prior   & FiLM   & \textbf{0.250} & 0.181 & 0.190 \\
-GRU + prior   & concat & 0.228 & \textbf{0.240} & \textbf{0.213} \\
+Frame & Clean &0.2620&0.2435&$+0.0185\pm0.0075$&3/3\\
+& Dark &0.2351&0.2258&$+0.0093\pm0.0253$&2/3\\
+& Gaussian blur &0.1836&0.1902&$-0.0066\pm0.0231$&1/3\\
+& Eye mask &0.1785&0.2015&$-0.0230\pm0.0177$&0/3\\
+& Mouth mask &0.2875&0.3127&$-0.0252\pm0.0351$&1/3\\
+\midrule
+GRU & Clean &0.2504&0.2281&$+0.0223\pm0.0391$&2/3\\
+& Dark &0.2745&0.2335&$+0.0410\pm0.0478$&3/3\\
+& Gaussian blur &0.1812&0.2404&$-0.0593\pm0.0097$&0/3\\
+& Eye mask &0.1900&0.2133&$-0.0232\pm0.0624$&1/3\\
+& Mouth mask &0.2903&0.3042&$-0.0139\pm0.0396$&1/3\\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\captionof{table}{Window Macro-F1. Each gap is the mean of three paired FiLM minus concat differences. The final column counts strictly positive differences.}
+\end{center}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{w15/FigureW15_2_fusion.pdf}
-\caption{FiLM versus concat on clean, blur, and eye-occlusion features.
-FiLM is better on clean data; concat degrades less under the fixed
-corruption conditions.  The pattern is consistent across the two cells and
-three conditions, but the corruption protocol itself is shortcut-prone
-(Section~\ref{sec:robustness-followup}).}
-\label{fig:fusion}
-\end{figure}
+\begin{center}
+\includegraphics[width=.96\linewidth]{w15/FigureW15_2_fusion.pdf}
+\captionof{figure}{Positive differences favor FiLM. The intervals show one sample SD across the three paired differences.}
+\end{center}
+\subsection{The clearest reversal occurs under Gaussian blur}
+Both visual pathways favor FiLM on average for clean and dark inputs, and concatenation for the other three inputs. The GRU favors concatenation under blur in all three seeds. Several smaller gaps change sign between seeds. FiLM also adds a modulated feature vector and trainable parameters, so this comparison cannot attribute a difference solely to the gate.
+\source{Evidence \enspace fusion\_seeds.csv contains 30 paired scores. fusion.csv reports the ten comparisons.}
 
-FiLM is better on clean data ($+0.019$ for frame, $+0.022$ for GRU) and on
-low light, while concat is better under blur and eye occlusion.  The two
-fusion modes therefore trade clean accuracy for shift robustness.  This
-does not establish the strong H2 claim that the gate adapts to visual
-degradation: the gate is a function of the priors only
-(Section~\ref{sec:gate-caveat}), so the concat advantage is better read as
-``less dependence on a prior-only gate'' than as adaptive prior use.
+\analysispage
+\section{Which errors do the models share?}
+We aligned the misclassified windows with the official test inventory by file identifier, subject, video and label. The RF export matches all nine cells of the confusion matrix for seed 44, selected by validation Macro-F1. The visual exports use seed 42. These are individual fits. The analysis compares errors on the same windows and does not estimate an average over seeds.
 
-\subsection{Per-subject error analysis}
-\label{sec:error-analysis}
-
-We exported every misclassified test window for RF-Prior and for the four
-CNN cells.  RF makes 1,798 errors out of 3,323 windows (accuracy 0.459);
-the four CNN cells make 2,329--2,574 errors (accuracy 0.225--0.299).  The
-top two test subjects account for 29.4\% of RF errors and the top five for
-64.5\%; subject 54 alone has a 77.4\% error rate.  CNN errors are higher on
-every subject (0.63--0.97) and do not concentrate on one identity
-(Figure~\ref{fig:subject-errors}).
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{w15/FigureW15_4_subject_errors.pdf}
-\caption{Per-subject error rate on the subject-disjoint test split.
-RF-Prior varies strongly across subjects and collapses on subject 54;
-GRU-prior is higher on every subject.  RF uses the seed-42 best model;
-GRU-prior uses seed 42.}
-\label{fig:subject-errors}
-\end{figure}
-
-The error directions also differ.  RF's largest confusion is
-alert$\rightarrow$drowsy (397), and its highest-confidence alert-to-drowsy
-errors all come from subject 10; the low-vigilant-to-alert errors all come
-from subject 54.  CNN's largest confusions are
-alert$\rightarrow$low-vigilant (570--598) or
-low-vigilant$\rightarrow$drowsy (559--568), and its top-50 errors have a
-mean confidence of approximately 1.0.  The failure is therefore not a
-single ambiguous class boundary; it is subject shift for RF and a
-low-vigilant sink for the CNN heads.
-
-\subsection{Calibration}
-\label{sec:calibration}
-
-The CNN errors are not only frequent but extremely confident.  We computed
-the expected calibration error (ECE, 10 bins), the multiclass Brier score,
-and the negative log-likelihood on the same test split
-(Table~\ref{tab:calibration}, Figure~\ref{fig:calibration}).  RF-Prior has
-ECE 0.098; the four CNN cells have ECE 0.58--0.66 at mean confidence
-0.84--0.92 and accuracy 0.23--0.27.
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Calibration on the subject-disjoint test split.  CNN values are
-mean $\pm$ seed SD over three seeds; RF is a single fitted model.}
-\label{tab:calibration}
-\begin{tabular}{lrrrr}
+\begin{center}\small\sffamily
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrrlr@{}}
 \toprule
-Model & Accuracy & Mean confidence & ECE & Brier \\
+Model & Errors & Rate & Most frequent error & Count\\
 \midrule
-RF-Prior   & 0.459 & 0.551 & 0.098 & 0.672 \\
-Frame      & 0.233 & 0.835 & 0.602 & 1.273 \\
-Frame+prior & 0.265 & 0.848 & 0.582 & 1.257 \\
-GRU        & 0.257 & 0.916 & 0.658 & 1.357 \\
-GRU+prior & 0.257 & 0.914 & 0.657 & 1.361 \\
+RF &1,798&54.1\%& Alert $\to$ drowsy &397\\
+Frame &2,574&77.5\%& Alert $\to$ low &570\\
+Frame + priors &2,502&75.3\%& Low $\to$ drowsy &568\\
+GRU &2,329&70.1\%& Low $\to$ drowsy &559\\
+GRU + priors &2,489&74.9\%& Alert $\to$ low &598\\
 \bottomrule
-\end{tabular}
-\end{table}
+\end{tabular*}
+\captionof{table}{Each model saw 3,323 windows from 27 videos. Low denotes low vigilance. The test set contains 1,099 alert, 1,112 low-vigilance and 1,112 drowsy windows.}
+\end{center}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=\linewidth]{w15/FigureW15_3_calibration.pdf}
-\caption{Expected calibration error and Brier score.  The CNN heads are
-severely overconfident; RF-Prior is close to calibrated.  Error bars are
-seed SD ($n=3$ for CNN, none for RF).}
-\label{fig:calibration}
-\end{figure}
+\begin{center}
+\includegraphics[width=.93\linewidth]{w15/FigureW15_4_subject_errors.pdf}
+\captionof{figure}{The GRU with priors made more errors than RF for eight of nine subjects. On subject 54 it missed 278 of 389 windows, compared with 301 for RF.}
+\end{center}
+\subsection{Shared mistakes concentrate in alert windows}
+RF and the GRU with priors both missed 1,332 windows. Another 466 were missed only by RF and 1,157 only by the GRU in that comparison. They were both correct on 368. Across all five models, 1,007 windows were consistently misclassified. This affected 482 of 1,099 alert windows (43.9\%), 357 of 1,112 low-vigilance windows (32.1\%) and 168 of 1,112 drowsy windows (15.1\%).
 
-Prior injection does not improve calibration: frame+prior has a slightly
-higher ECE than frame, and GRU+prior is essentially identical to GRU.
-The negative result therefore holds on both discrimination and
-calibration.  A cheap W16 extension is temperature scaling on the 42
-training subjects; no backbone retraining is required.
+Subject 09 illustrates why rates matter. The GRU with priors missed 364 of 375 windows (97.1\%), while RF missed 228 (60.8\%). The disparity warrants review of the recording and its labels before assigning a physical cause.
+\source{Evidence \enspace errors.csv, subjects.csv, directions.csv and overlap.csv. A shared error need not have the same predicted class.}
 
-\subsection{Robustness follow-up and the gate caveat}
-\label{sec:robustness-followup}
-\label{sec:gate-caveat}
+\analysispage
+\section{High confidence can accompany a wrong label}
+On subject 07, the GRU with priors labeled alert window 22 as low vigilance with probability 0.999995. This is one of 598 errors in this direction. The model made 1,839 errors with confidence at least 0.90, compared with 37 for RF. We selected the most confident error in each direction per model to make individual cases traceable.
 
-The canonical W14 corruption study uses deterministic low-light, motion
-blur, eye-occlusion, and mouth-occlusion operators, and reports a positive
-low-light gain, a mouth-occlusion collapse, a prior-ablation sensitivity of
-$-0.02$ to $+0.03$ Macro-F1, and no support for H2.  The FiLM gate is a
-function of the priors only, so its statistics cannot change when only the
-visual branch is corrupted; H2 is therefore operationalised as prior
-ablation, not as a gate-statistic change.
+\begin{center}\small\sffamily
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}llrllr@{}}
+\toprule
+Model & Subject & Window & Reference & Prediction & Confidence\\
+\midrule
+RF &10&76& Alert & Drowsy &0.948928\\
+RF &07&42& Drowsy & Alert &0.856597\\
+GRU + priors &07&22& Alert & Low &0.999995\\
+GRU + priors &10&46& Drowsy & Alert &0.999895\\
+\bottomrule
+\end{tabular*}
+\captionof{table}{Illustrative errors. Each subject and reference class identifies one test video here. The window index is local to that video.}
+\end{center}
 
-As a separate stress test, we also trained and evaluated randomized
-occluders (random position, size, texture, and frame subset) with a
-random-position noise-block control.  Fixed black bands are shortcut-prone:
-they can raise or collapse a cell by pushing predictions toward one class,
-and the effect shrinks under randomized occluders.  The noise-block control
-produces a similar shift to randomized mouth occlusion, so the effect is
-not specific to the mouth.  Matched training on randomized eye occlusion
-recovers low-vigilant recall from 0.11 to 0.36 but leaves alert recall at
-0.06--0.16.  These results are reported in the appendix; they are not the
-main W14 corruption protocol and should not be mixed with its deterministic
-$\Delta$ table.
+\begin{center}
+\includegraphics[width=.91\linewidth]{w15/FigureW15_3_calibration.pdf}
+\captionof{figure}{Calibration on all test windows. CNN bars summarize three fits. RF uses one fitted forest, so its across-seed SD is undefined. Lower values are better.}
+\end{center}
 
-\subsection{What the post-midterm analyses add}
-\label{sec:postmidterm-summary}
+\subsection{Calibration across all windows}
+Ten-bin expected calibration error (ECE) weights each bin's absolute confidence--accuracy gap by its share of windows. The multiclass Brier score averages the summed squared probability errors. The GRU with priors averaged 91.4\% confidence against 25.7\% accuracy (ECE 0.657). RF averaged 55.1\% confidence against 45.9\% accuracy (ECE 0.098). The handpicked examples above do not enter these statistics separately.
 
-Three conclusions survive.  First, the prior signal is concentrated in head
-pose and mouth descriptors, not in the eye group; the eye-only model is
-weak and largely redundant.  Second, FiLM and concat trade clean accuracy
-for shift robustness, but neither supports the strong adaptive-gate claim;
-the gate is prior-only by construction.  Third, the CNN failure is both a
-discrimination and a calibration failure: the heads are wrong and
-overconfident, while RF-Prior is better on both axes.  The bottleneck
-remains the frozen representation and subject shift, not the corruption
-protocol or the fusion head.
+\subsection{Conclusion and limitations}
+The largest RF losses came from removing pose and mouth features. The direction of the fusion effect depended on the input. The nine held-out subjects, correlated windows, video-level labels and fixed visual interventions limit generalization. Before using a confidence threshold, we would need independent subjects, verification of ambiguous labels and calibration on a separate validation set.
+\source{Evidence \enspace cases.csv includes 30 traceable examples. calibration\_summary.csv aggregates 13 fitted models.}
