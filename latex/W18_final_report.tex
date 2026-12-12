@@ -1357,10 +1357,12 @@ python scripts/nthu_external_validation.py
 python -m pytest -q
 \end{lstlisting}
 
+\begin{sloppypar}
 The external probe requires the Kaggle NTHU-DDD mirror and the local
 \texttt{.secrets/kaggle\_token.txt}; the archive and extracted frames stay
 under \path{data/external/} and are gitignored. The frame-level probe is a
 separate result: it must not be merged into the three-class UTA table because
 the label spaces differ.
+\end{sloppypar}
 
 \end{document}

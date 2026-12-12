@@ -22,3 +22,7 @@ experiments/*
 W9_code.bundle
 figures/*.tiff
 figures/*.collision-audit.pdf
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
