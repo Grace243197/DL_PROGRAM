@@ -1,0 +1,33 @@
+{
+  "python.analysis.exclude": [
+    "**/.venv/**",
+    "**/.tmp_inspect/**",
+    "**/__pycache__/**",
+    "**/.pytest_cache/**",
+    "**/data/**",
+    "**/features/**",
+    "**/experiments/**",
+    "**/reports/**",
+    "**/resources/**"
+  ],
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.pytest_cache/**": true,
+    "**/data/**": true,
+    "**/features/**": true,
+    "**/experiments/**": true,
+    "**/reports/**": true,
+    "**/resources/**": true
+  },
+  "search.exclude": {
+    "**/.venv/**": true,
+    "**/__pycache__/**": true,
+    "**/.pytest_cache/**": true,
+    "**/data/**": true,
+    "**/features/**": true,
+    "**/experiments/**": true,
+    "**/reports/**": true,
+    "**/resources/**": true
+  }
+}
