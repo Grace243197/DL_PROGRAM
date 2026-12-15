@@ -90,9 +90,11 @@ window on a laptop GPU with prepared inputs. Across three seeds, Grad-CAM
 targets agreed on 15 of 27 windows. Masking eyes or mouth showed no
 consistent excess confidence loss over equal-area controls. In a separate
 binary study, a classifier fitted within a four-person NTHU-DDD frame
-sample scored 0.481 Macro-F1 and recalled 22.5\% of drowsy frames.
-These results show why evaluations on new participants need class-level
-recall alongside aggregate scores.
+sample scored 0.481 Macro-F1 and recalled 22.5\% of drowsy frames. A
+60-fold leave-one-subject-out check on the same UTA cache confirmed the
+ranking (RF-Prior 0.451, visual linear probe 0.326) and showed a large
+per-subject spread (SD 0.15--0.17). These results show why evaluations on new
+participants need class-level recall alongside aggregate scores.
 \end{abstract}
 
 \section{Introduction}
@@ -900,6 +902,8 @@ error and the small validation cohort limit use of these probabilities.
 
 \input{W16_external_section}
 
+\input{W16_uta_loso_section}
+
 \section{Discussion}
 
 \subsection{What the frozen-feature comparison can establish}
@@ -1000,6 +1004,11 @@ four people, so its participant bootstrap interval is descriptive.
 \begin{enumerate}
 \item The subject-disjoint test split has been evaluated repeatedly during
   exploration, so its numbers are \textbf{exploratory}, not a clean holdout.
+\item The fixed nine-person test is one draw from the 60-subject pool. A
+  60-fold leave-one-subject-out check gave RF-Prior 0.451 and visual linear
+  probe 0.326, with per-subject Macro-F1 SD 0.146--0.168; the nine-person score
+  for the visual probe was a pessimistic draw. LOSO still uses the same UTA
+  cache and is an internal check, not an external dataset.
 \item The 9-subject validation split is too small to select models; selection
   uses 5-fold subject-level CV on the 42 training subjects.
 \item The backbone is frozen. No fine-tuning pilot was completed, so whether
@@ -1050,9 +1059,12 @@ Trained models took 4.12--5.73 ms per prepared GPU window and
 prediction across all three seeds on 15 of 27 windows, and equal-area
 occlusions showed no consistent preference for the eyes or mouth.
 The separate NTHU frame probe scored 0.481 Macro-F1 after fitting on
-NTHU participants. A future study should evaluate the temporal pipeline
-on authorized videos, compare a fine-tuned encoder on unseen people and
-measure the full camera path.
+NTHU participants. A 60-fold leave-one-subject-out check on the same UTA
+cache preserved the RF-over-visual ranking (0.451 vs 0.326) and showed a
+per-subject SD of 0.15--0.17, so the fixed nine-person split is one draw
+rather than a precise estimate. A future study should evaluate the temporal
+pipeline on authorized videos, compare a fine-tuned encoder on unseen people
+and measure the full camera path.
 
 \begin{thebibliography}{16}
 \small

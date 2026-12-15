@@ -31,7 +31,9 @@ The official checkpoints were timed on a laptop GPU and CPU. The Grad-CAM
 audit covers 27 distinct windows and three seeds. The window controls use
 UTA-RLDD. A separate [frame probe](W16_外部验证_20261212.md) uses 17,826
 NTHU-DDD images from four people. It does not evaluate a UTA-trained classifier
-on NTHU videos.
+on NTHU videos. A [60-fold leave-one-subject-out check](W16_UTA_LOSO_20261215.md)
+on the same UTA cache gives RF-Prior 0.451 and visual linear probe 0.326; it is
+an internal check, not an external dataset.
 
 ## W15 analysis · 12 December 2026
 

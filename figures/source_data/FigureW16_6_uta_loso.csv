@@ -1,0 +1,5 @@
+probe,split,metric,value
+visual_lr,official_42_9_9,macro_f1,0.2103848701356906
+visual_lr,loso_60,macro_f1,0.32566545617808956
+prior_rf,official_42_9_9,macro_f1,0.45409258349641995
+prior_rf,loso_60,macro_f1,0.4506234443974119

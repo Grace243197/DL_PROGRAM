@@ -231,7 +231,8 @@ points(limits,6,[
  'Adjacent windows share context and inherit video labels.',
  'Three seeds measure training variation. The number of independent participants stays at nine.',
  'The gate sees only priors. Replacing them with their training means gave mixed results. We found no consistent support for H2.',
- 'Temperature scaling used nine validation participants.'
+ 'Temperature scaling used nine validation participants.',
+ '60-fold LOSO: RF 0.451 vs visual LR 0.326; per-subject SD 0.15–0.17.'
 ],15);
 panel(limits,8,'NEXT STEPS');
 points(limits,9,[
@@ -241,7 +242,7 @@ points(limits,9,[
  'Measure live camera latency and validate probabilities on new participants.'
 ],15);
 callout(limits,11,'The demo illustrates the inference pipeline. Its predictions cannot guide medical or driving decisions.');
-notes(limits,['测试集被反复查看，三个种子不能增加独立受试者数量。门控只接收先验，真实先验减训练均值的十个条件均值在 −0.0196 到 +0.0281 之间，H2 未获稳定支持。','如演示，说明视频由测试集片段拼成，不代表现场摄像头性能。'],[paper+'§§7, 12 and 13.','figures/w14/prior_ablation_table.csv','reports/defense/demo_clip_index.json']);
+notes(limits,['测试集被反复查看，三个种子不能增加独立受试者数量。60 折 LOSO 下 RF 0.451、视觉线性探针 0.326，逐人 SD 0.15–0.17；固定 9 人测试只是一次抽样。','门控只接收先验，真实先验减训练均值的十个条件均值在 −0.0196 到 +0.0281 之间，H2 未获稳定支持。','如演示，说明视频由测试集片段拼成，不代表现场摄像头性能。'],[paper+'§§7, 12 and 13.','figures/w14/prior_ablation_table.csv','reports/defense/demo_clip_index.json']);
 
 put(end,3,'Testing on new people changes\nwhich model performs best',36,{color:white,bold:true,name:'Title'});
 points(end,4,[

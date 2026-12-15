@@ -132,10 +132,26 @@ def external():
     print("Calibration and NTHU: pooled F1, AUC and recalls verified on 17,826 frames.")
 
 
+def uta_loso():
+    summary = json.loads((ROOT / "experiments/w16/loso/uta_loso_summary.json").read_text(encoding="utf8"))
+    close([summary["prior_rf"]["official"]["macro_f1"],
+           summary["prior_rf"]["loso"]["macro_f1"],
+           summary["visual_lr"]["official"]["macro_f1"],
+           summary["visual_lr"]["loso"]["macro_f1"]],
+          [.454, .451, .210, .326], .0005)
+    check(summary["prior_rf"]["loso"]["per_subject_sd"] > 0.1 and
+          summary["visual_lr"]["loso"]["per_subject_sd"] > 0.1, "LOSO per-subject spread")
+    tex = (ROOT / "latex/W16_uta_loso_section.tex").read_text(encoding="utf8")
+    for token in ["0.451", "0.326", "0.146", "0.168"]:
+        check(token in tex, f"Missing {token} in W16_uta_loso_section")
+    print("UTA LOSO: RF 0.451 vs visual 0.326; per-subject spread verified.")
+
+
 def documents():
     needed = {5: ["0.453", "0.268"], 10: ["0.138", "0.167", "1,007"],
               12: ["4.12–5.73", "14.93–18.19"], 13: ["15 of 27"],
-              14: ["+3.19", "−7.43", "972"], 15: ["0.481", "0.540", "2,027", "8,997"]}
+              14: ["+3.19", "−7.43", "972"], 15: ["0.481", "0.540", "2,027", "8,997"],
+              16: ["0.451", "0.326", "0.15"]}
     with ZipFile(ROOT / "reports/defense/SET4750G_final_defense.pptx") as z:
         pres = ET.fromstring(z.read("ppt/presentation.xml"))
         ids = pres.find("{*}sldIdLst")
@@ -149,9 +165,11 @@ def documents():
             for token in needed.get(page, []):
                 check(token in text, f"Missing {token} on slide {page}")
     for filename, tokens in {
-        "W18_final_report": ["0.453", "0.268", "0.526 & 0.168", "W16_checkpoint_section", "W16_external_section"],
+        "W18_final_report": ["0.453", "0.268", "0.526 & 0.168", "W16_checkpoint_section",
+                             "W16_external_section", "W16_uta_loso_section"],
         "W16_checkpoint_section": ["4.12", "5.73", "14.93", "18.19", "15 of 27", "972", "+3.19", "-7.43"],
         "W16_external_section": ["0.481", "0.540", "0.225"],
+        "W16_uta_loso_section": ["0.451", "0.326", "0.146", "0.168"],
     }.items():
         tex = (ROOT / "latex" / (filename + ".tex")).read_text(encoding="utf8")
         for token in tokens:
@@ -164,6 +182,7 @@ def main():
     timing()
     explanations()
     external()
+    uta_loso()
     documents()
 
 

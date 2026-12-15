@@ -1,0 +1,50 @@
+\section{Leave-one-subject-out internal check}
+\label{sec:uta-loso}
+
+The official subject-disjoint test holds out one fixed group of nine people, so
+it is a single draw from the 60-subject pool. To check how much of the result
+depends on that draw, we repeated the two representation probes over all 60
+subjects: for each subject, the probe was fitted on the other 59 subjects and
+predicted the held-out subject; pooling the 60 held-out predictions covers all
+22,553 windows exactly once. The visual probe is StandardScaler plus logistic
+regression on masked-mean 576-d features (fixed $C=1$); the prior probe is the
+RF-Prior recipe (300 trees, seed 42). These are internal probes on the same
+cache, not a new external dataset and not a retraining of the CNN heads.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Official 42/9/9 split versus 60-fold leave-one-subject-out (LOSO) on
+the same UTA-RLDD cache. Macro-F1 is pooled over all held-out windows; the
+bracket is a subject-level bootstrap 95\% CI (1,000 draws); per-subject values
+are mean $\pm$ SD across the 60 held-out subjects.}
+\label{tab:uta-loso}
+\begin{tabular}{lrrrr}
+\toprule
+Probe & Official 42/9/9 & LOSO pooled (95\% CI) & Per-subject mean $\pm$ SD & Range \\
+\midrule
+RF-Prior (34-d) & 0.454 & 0.451 (0.414--0.485) & 0.426 $\pm$ 0.146 & 0.064--0.748 \\
+Visual LR (576-d) & 0.210 & 0.326 (0.281--0.369) & 0.283 $\pm$ 0.168 & 0.000--0.742 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{w16/FigureW16_6_uta_loso.pdf}
+\caption{Left: per-subject Macro-F1 sorted across the 60 LOSO folds; circles are
+the nine official test subjects under the 42-subject model. Right: pooled
+Macro-F1 for the official 42/9/9 split and the 60-fold LOSO estimate; the error
+bar is the subject-level bootstrap 95\% CI.}
+\label{fig:uta-loso}
+\end{figure}
+
+RF-Prior is stable across the two protocols (0.454 vs 0.451), so its main-table
+result is not an artefact of the particular nine test subjects. The visual
+linear probe is higher under LOSO (0.326 vs 0.210): the official nine-person
+test was a pessimistic draw for that probe. It remains far below RF-Prior
+(0.451) and far below a usable detector, and its per-subject spread is large
+(SD 0.168; the worst subject scores 0.000). Two caveats keep this an internal
+check: LOSO trains on 59 subjects instead of 42, and all windows come from the
+same UTA-RLDD cache. The official NTHU-DDD video validation remains open
+(\S\ref{sec:external}).
