@@ -8,7 +8,7 @@
     {
       "cell": "frame",
       "seed": 42,
-      "checkpoint": "F:\\2026-2027大三\\深度学习\\项目\\experiments\\w14\\clean\\checkpoints\\20261203T090148962484Z_frame_seed42.pt",
+      "checkpoint": "experiments/w14/clean/checkpoints/20261203T090148962484Z_frame_seed42.pt",
       "device": "cuda",
       "backbone_params": 927008,
       "head_params": 74243,
@@ -21,7 +21,7 @@
     {
       "cell": "frame_prior",
       "seed": 42,
-      "checkpoint": "F:\\2026-2027大三\\深度学习\\项目\\experiments\\w14\\clean\\checkpoints\\20261203T090443402216Z_frame_prior_seed42.pt",
+      "checkpoint": "experiments/w14/clean/checkpoints/20261203T090443402216Z_frame_prior_seed42.pt",
       "device": "cuda",
       "backbone_params": 927008,
       "head_params": 192003,
@@ -34,7 +34,7 @@
     {
       "cell": "gru",
       "seed": 42,
-      "checkpoint": "F:\\2026-2027大三\\深度学习\\项目\\experiments\\w14\\clean\\checkpoints\\20261203T090712223149Z_gru_seed42.pt",
+      "checkpoint": "experiments/w14/clean/checkpoints/20261203T090712223149Z_gru_seed42.pt",
       "device": "cuda",
       "backbone_params": 927008,
       "head_params": 288003,
@@ -47,7 +47,7 @@
     {
       "cell": "gru_prior",
       "seed": 42,
-      "checkpoint": "F:\\2026-2027大三\\深度学习\\项目\\experiments\\w14\\clean\\checkpoints\\20261203T090930595419Z_gru_prior_seed42.pt",
+      "checkpoint": "experiments/w14/clean/checkpoints/20261203T090930595419Z_gru_prior_seed42.pt",
       "device": "cuda",
       "backbone_params": 927008,
       "head_params": 319299,
