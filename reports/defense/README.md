@@ -1,6 +1,6 @@
 # 答辩材料与现场安排
 
-[17 页可编辑 PPT](SET4750G_final_defense.pptx) · [同版 PDF](SET4750G_final_defense.pdf) · [最终报告](../../latex/W18_final_report.pdf) · [实验核对记录](../../W16_交付说明_20261212.md)
+[17 页可编辑 PPT](SET4750G_final_defense.pptx) · [同版 PDF](SET4750G_final_defense.pdf) · [最终报告](../../latex/W18_final_report.pdf) · [实验核对记录](../../docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
 
 PPT 每页附中文讲者备注与数据来源。演示仅用于课程研究，不能据此判断实际驾驶安全。
 
@@ -35,4 +35,4 @@ python demo/realtime_demo.py --checkpoint experiments/main/checkpoints/20261122T
 - **NTHU 是迁移测试吗？** 四折均在 NTHU 训练人群上重新拟合分类头。合并预测的 Macro-F1 是 0.481，逐折平均为 0.469。官方视频及标注仍缺，未验证时序模型跨数据集迁移。
 - **九个测试人够吗？** 60 折 leave-one-subject-out：RF-Prior 0.451、视觉线性探针 0.326；逐人 Macro-F1 的 SD 为 0.15–0.17，固定 9 人测试只是一次抽样（`W16_UTA_LOSO_20261215.md`）。
 
-备用材料包括 [W15 分析](../w15/W15_report.pdf)、[误判浏览器](../w15/W15_cases.html)与[编译说明](../../W18_最终报告_编译与交接.md)。
+备用材料包括 [W15 分析](../w15/W15_report.pdf)、[误判浏览器](../w15/W15_cases.html)与[编译说明](../../docs/02_周报与交接/W18_收尾/W18_最终报告_编译与交接.md)。

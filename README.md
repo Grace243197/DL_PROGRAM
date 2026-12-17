@@ -17,7 +17,7 @@ performance on unseen identities.
 
 ## Final report and presentation
 
-[25-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](W16_交付说明_20261212.md)
+[25-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
 
 Run `python scripts/verify_final_results.py` to verify the saved results without
 local model weights or videos. Report pages 17–18 and slides 12–14 cover trained
@@ -29,9 +29,9 @@ checkpoint latency, three-seed Grad-CAM and area-matched occlusion controls.
 
 The official checkpoints were timed on a laptop GPU and CPU. The Grad-CAM
 audit covers 27 distinct windows and three seeds. The window controls use
-UTA-RLDD. A separate [frame probe](W16_外部验证_20261212.md) uses 17,826
+UTA-RLDD. A separate [frame probe](docs/02_周报与交接/W16_效率与外部验证/W16_外部验证_20261212.md) uses 17,826
 NTHU-DDD images from four people. It does not evaluate a UTA-trained classifier
-on NTHU videos. A [60-fold leave-one-subject-out check](W16_UTA_LOSO_20261215.md)
+on NTHU videos. A [60-fold leave-one-subject-out check](docs/02_周报与交接/W16_效率与外部验证/W16_UTA_LOSO_20261215.md)
 on the same UTA cache gives RF-Prior 0.451 and visual linear probe 0.326; it is
 an internal check, not an external dataset.
 
@@ -63,6 +63,8 @@ Canonical numbers and "do not mix" rules:
 ## Layout
 
 ```
+docs/           organized materials: proposal & literature, W9–W18 weekly notes, process records, index
+archive/        duplicates, backups and empty placeholder documents
 configs/        frozen YAML config
 src/data/       download, preprocessing, features, splits, RF baseline
 src/model/      backbone, heads (FiLM/concat/film_quality), train, metrics

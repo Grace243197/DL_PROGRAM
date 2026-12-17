@@ -2,14 +2,14 @@
 
 [三页报告](W16_report.pdf) · [离线网页版](W16_report.html) · [NTHU 数据交接](NTHU.md)
 
-三页简报记录本机实验，早于队友的 NTHU 帧级探针。[最终报告](../../latex/W18_final_report.pdf)与[本次复核记录](../../W16_交付说明_20261212.md)已纳入双方结果。
+三页简报记录本机实验，早于队友的 NTHU 帧级探针。[最终报告](../../latex/W18_final_report.pdf)与[本次复核记录](../../docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)已纳入双方结果。
 
 ## 验收进度
 
 | 工作 | 状态与结论 | 核查入口 |
 |---|---|---|
-| NTHU-DDD 二分类 | 已完成[4 人帧级探针](../../W16_外部验证_20261212.md)，合并预测的 Macro-F1 为 0.481。官方视频和逐帧标注仍缺 | [数据要求](NTHU.md) · [内部对照](tables/uta_binary_summary.csv) · [逐种子结果](tables/uta_binary_seeds.csv) |
-| UTA 60 折 LOSO 内部检查 | RF-Prior 0.451、视觉线性探针 0.326；逐人 SD 0.15–0.17；不是外部验证 | [W16_UTA_LOSO_20261215.md](../../W16_UTA_LOSO_20261215.md) · [逐人结果](../../experiments/w16/loso/uta_loso_per_subject.csv) · [图](../../figures/w16/FigureW16_6_uta_loso.pdf) |
+| NTHU-DDD 二分类 | 已完成[4 人帧级探针](../../docs/02_周报与交接/W16_效率与外部验证/W16_外部验证_20261212.md)，合并预测的 Macro-F1 为 0.481。官方视频和逐帧标注仍缺 | [数据要求](NTHU.md) · [内部对照](tables/uta_binary_summary.csv) · [逐种子结果](tables/uta_binary_seeds.csv) |
+| UTA 60 折 LOSO 内部检查 | RF-Prior 0.451、视觉线性探针 0.326；逐人 SD 0.15–0.17；不是外部验证 | [W16_UTA_LOSO_20261215.md](../../docs/02_周报与交接/W16_效率与外部验证/W16_UTA_LOSO_20261215.md) · [逐人结果](../../experiments/w16/loso/uta_loso_per_subject.csv) · [图](../../figures/w16/FigureW16_6_uta_loso.pdf) |
 | 参数、吞吐量与延迟 | 四组正式权重均已加载。RTX 4060 Laptop 模型前向 4.12–5.73 ms，CPU 18.65–20.55 ms。未测摄像头端到端帧率 | [计时汇总](tables/timing.csv) · [1,296 次记录](tables/latency_trials.csv) · [设备与权重](tables/timing_meta.json) · [单独重跑关键点](tables/landmark_replay.csv) |
 | Grad-CAM | 27 个窗口 × 3 个种子，每窗 16 张 5×5 热图。81 组结果通过预测一致性检查 | [逐窗记录](tables/cam_windows.csv) · [聚合热图](../../figures/w16/W16_cam_grid.pdf) · [遮挡对照](../../figures/w16/W16_mask_controls.pdf) |
 | 遮挡复核 | 眼部平均额外降幅 +3.19 个百分点，嘴部 −7.43 个百分点。均未表现出稳定的跨人方向 | [972 次遮挡](tables/mask_trials.csv) · [逐窗配对](tables/mask_pairs.csv) · [按人汇总](tables/mask_subjects.csv) |

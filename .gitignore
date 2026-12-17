@@ -26,3 +26,8 @@ latex/*.aux
 latex/*.log
 latex/*.out
 latex/*.toc
+
+# Local archive and literature (kept on disk, not in Git)
+archive/
+docs/01_立项与文献/
+docs/03_过程记录/
