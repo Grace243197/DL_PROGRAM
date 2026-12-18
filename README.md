@@ -1,5 +1,9 @@
 # Lightweight Video-Based Three-Class Fatigue Detection
 
+[中文项目导览与版本变更](PROJECT_GUIDE.md) · [Final report (29 pages)](final_release/SET4750G_Final.pdf) · [交付说明与验收清单](final_release/START_HERE.md) · [双人答辩讲稿](final_release/Defense_15min.md)
+
+Pages 27–29 cover the [V2 controls](v2/README.md), [V3 temporal models](v3/README.md) and [V4 alarm and transfer tests](v4/README.md). Run `python final_release/verify.py` to check the archived results from the repository or an extracted submission.
+
 SET4750G deep-learning course project (Yutong Mao, Yiqi Cai).
 Frozen MobileNetV3-Small features + interpretable facial priors; a 2×2 design
 of temporal modeling (frame pooling vs causal GRU) × prior injection
@@ -17,7 +21,7 @@ performance on unseen identities.
 
 ## Final report and presentation
 
-[25-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
+[Original 26-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
 
 Run `python scripts/verify_final_results.py` to verify the saved results without
 local model weights or videos. Report pages 17–18 and slides 12–14 cover trained
