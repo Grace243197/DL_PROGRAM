@@ -1,0 +1,6 @@
+*.npy
+*.pt
+__pycache__/
+tmp_*/
+*_features.csv
+protocol_splits.csv
