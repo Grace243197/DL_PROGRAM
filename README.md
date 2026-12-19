@@ -1,8 +1,15 @@
 # Lightweight Video-Based Three-Class Fatigue Detection
 
-[中文项目导览与版本变更](PROJECT_GUIDE.md) · [Final report (29 pages)](final_release/SET4750G_Final.pdf) · [交付说明与验收清单](final_release/START_HERE.md) · [双人答辩讲稿](final_release/Defense_15min.md)
+## 最终报告（最新版） · Latest final report
 
-Pages 27–29 cover the [V2 controls](v2/README.md), [V3 temporal models](v3/README.md) and [V4 alarm and transfer tests](v4/README.md). Run `python final_release/verify.py` to check the archived results from the repository or an extracted submission.
+**[最终报告 PDF（27 页）](reports/final_integrated/SET4750G_Final.pdf)** · **[LaTeX 源码包 ZIP](reports/final_integrated/SET4750G_Source.zip)**
+
+正文已整合 [V2 对照实验](v2/README.md)、[V3 时序模型](v3/README.md)和 [V4 门控、报警与迁移实验](v4/README.md)。
+源码包包含排版所需的图表、XeLaTeX 编译说明和核验脚本。
+
+[中文项目导览与版本变更](PROJECT_GUIDE.md) · [双人答辩讲稿](final_release/Defense_15min.md)
+
+## Project overview
 
 SET4750G deep-learning course project (Yutong Mao, Yiqi Cai).
 Frozen MobileNetV3-Small features + interpretable facial priors; a 2×2 design
@@ -19,13 +26,12 @@ performance on unseen identities.
 
 ---
 
-## Final report and presentation
+## Presentation and earlier reports
 
-[Original 26-page report](latex/W18_final_report.pdf) · [17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
+[17-slide PowerPoint with notes](reports/defense/SET4750G_final_defense.pptx) · [Slide PDF](reports/defense/SET4750G_final_defense.pdf) · [Evidence and corrections](docs/02_周报与交接/W16_效率与外部验证/W16_交付说明_20261212.md)
 
-Run `python scripts/verify_final_results.py` to verify the saved results without
-local model weights or videos. Report pages 17–18 and slides 12–14 cover trained
-checkpoint latency, three-seed Grad-CAM and area-matched occlusion controls.
+- [Previous 29-page report](final_release/SET4750G_Final.pdf) · [交付说明与验收清单](final_release/START_HERE.md). Run `python final_release/verify.py` to check the archived results for this edition.
+- [Original 26-page report](latex/W18_final_report.pdf). Pages 17–18 and slides 12–14 cover checkpoint latency, three-seed Grad-CAM and area-matched occlusion controls. Run `python scripts/verify_final_results.py` to verify the saved results without local model weights or videos.
 
 ## W16 evaluation · 12 December 2026
 
@@ -57,7 +63,7 @@ mouth geometry produced the largest losses in each RF run.
 | W15 analyses | Prior-group ablation, FiLM vs concat, RF/CNN error analysis, calibration, quality gate | [W15 evidence](reports/w15/README.md) |
 | W16 | Efficiency, temperature scaling, Grad-CAM, occlusion sensitivity, NTHU-DDD frame-level external probe | `W16_*`, `scripts/`, `reports/w16/tables/`, `experiments/w16/external/` |
 | W17 demo | Single-window CLI + realtime webcam/video demo + recorded fallback clip | `demo/`, `reports/defense/` |
-| Final report / slides | 25-page report + 17-slide editable deck | `latex/W18_final_report.tex`, `reports/defense/SET4750G_final_defense.pptx` |
+| Final report / slides | Latest 27-page report with V2–V4 experiments and a 17-slide editable deck | [Report PDF](reports/final_integrated/SET4750G_Final.pdf) · [LaTeX source ZIP](reports/final_integrated/SET4750G_Source.zip) · [Slides](reports/defense/SET4750G_final_defense.pptx) |
 
 Canonical numbers and "do not mix" rules:
 `W15_结果口径与交接_20261207.md`.
@@ -78,7 +84,8 @@ features/       cached features and windows.csv (local, gitignored)
 splits/         frozen subject-disjoint and within-subject splits
 figures/        report figures (W13 through W16)
 reports/        dashboard, corruption previews, error cases, Grad-CAM
-latex/          Final report, W15 and W16 sections, earlier materials
+reports/final_integrated/  Latest final report and LaTeX source archive
+latex/          Earlier report sources, W15 and W16 sections
 demo/           inference CLIs and realtime demo
 tests/          unit tests
 ```
